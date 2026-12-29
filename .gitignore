@@ -1,0 +1,25 @@
+# Private user workspace (never commit personal voice, proofs, metrics, or drafts)
+ombra-workspace/
+*.local.json
+*.private.json
+.respaldo/
+
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+.secrets/
+
+# Python build & cache artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+
+# OS artifacts
+.DS_Store
+Thumbs.db

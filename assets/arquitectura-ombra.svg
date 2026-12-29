@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="linkedin-ombra 5-stage pipeline architecture">
+  <defs>
+    <linearGradient id="pipeBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B0D11" />
+      <stop offset="100%" stop-color="#121723" />
+    </linearGradient>
+    <linearGradient id="lineAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A78BFA" />
+      <stop offset="100%" stop-color="#2DD4BF" />
+    </linearGradient>
+    <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2DD4BF" />
+    </marker>
+    <pattern id="gridSm" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#1E2636" stroke-width="1" stroke-opacity="0.35" />
+    </pattern>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1200" height="360" rx="16" fill="url(#pipeBg)" />
+  <rect width="1200" height="360" rx="16" fill="url(#gridSm)" />
+  <rect x="1" y="1" width="1198" height="358" rx="15" fill="none" stroke="#242C3D" stroke-width="1.5" />
+
+  <!-- Header -->
+  <text x="44" y="48" fill="#F8FAFC" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="700">Pipeline Determinista de linkedin-ombra</text>
+  <text x="44" y="72" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5">Repo publico (motor + skills) separado de ombra-workspace/ (tu voz, borradores y metricas privadas)</text>
+
+  <!-- Stage 1 -->
+  <g transform="translate(36, 108)">
+    <rect width="204" height="168" rx="12" fill="#131824" stroke="#313C52" stroke-width="1.2" />
+    <rect x="14" y="14" width="34" height="22" rx="6" fill="#211D38" stroke="#A78BFA" stroke-width="1" />
+    <text x="24" y="29" fill="#A78BFA" font-family="ui-monospace, monospace" font-size="12" font-weight="700">01</text>
+    <text x="14" y="60" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="15" font-weight="700">Entrevista +</text>
+    <text x="14" y="80" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="15" font-weight="700">Objetivo</text>
+    <text x="14" y="108" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">Define meta real (B2B,</text>
+    <text x="14" y="125" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">autoridad, empleo o</text>
+    <text x="14" y="142" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">alianzas) y ritmo semanal.</text>
+  </g>
+
+  <!-- Connector 1 -> 2 -->
+  <line x1="240" y1="192" x2="266" y2="192" stroke="url(#lineAccent)" stroke-width="2" marker-end="url(#arrowHead)" />
+
+  <!-- Stage 2 -->
+  <g transform="translate(268, 108)">
+    <rect width="204" height="168" rx="12" fill="#131824" stroke="#313C52" stroke-width="1.2" />
+    <rect x="14" y="14" width="34" height="22" rx="6" fill="#211D38" stroke="#A78BFA" stroke-width="1" />
+    <text x="24" y="29" fill="#A78BFA" font-family="ui-monospace, monospace" font-size="12" font-weight="700">02</text>
+    <text x="14" y="60" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="15" font-weight="700">Ruta 30/60/90 +</text>
+    <text x="14" y="80" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="15" font-weight="700">Huella de Voz</text>
+    <text x="14" y="108" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">Extrae tono, frases</text>
+    <text x="14" y="125" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">prohibidas y plan por</text>
+    <text x="14" y="142" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">hitos en ombra.json.</text>
+  </g>
+
+  <!-- Connector 2 -> 3 -->
+  <line x1="472" y1="192" x2="498" y2="192" stroke="url(#lineAccent)" stroke-width="2" marker-end="url(#arrowHead)" />
+
+  <!-- Stage 3 -->
+  <g transform="translate(500, 108)">
+    <rect width="204" height="168" rx="12" fill="#131824" stroke="#3B4963" stroke-width="1.4" />
+    <rect x="14" y="14" width="34" height="22" rx="6" fill="#152B2B" stroke="#2DD4BF" stroke-width="1" />
+    <text x="24" y="29" fill="#2DD4BF" font-family="ui-monospace, monospace" font-size="12" font-weight="700">03</text>
+    <text x="14" y="60" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="15" font-weight="700">Guardia Determinista</text>
+    <text x="14" y="80" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="15" font-weight="700">Anti-Slop</text>
+    <text x="14" y="108" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">Detecta cliches IA,</text>
+    <text x="14" y="125" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">em-dashes, ganchos y</text>
+    <text x="14" y="142" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">[FALTA_EVIDENCIA].</text>
+  </g>
+
+  <!-- Connector 3 -> 4 -->
+  <line x1="704" y1="192" x2="730" y2="192" stroke="url(#lineAccent)" stroke-width="2" marker-end="url(#arrowHead)" />
+
+  <!-- Stage 4 -->
+  <g transform="translate(732, 108)">
+    <rect width="204" height="168" rx="12" fill="#131824" stroke="#313C52" stroke-width="1.2" />
+    <rect x="14" y="14" width="34" height="22" rx="6" fill="#152B2B" stroke="#2DD4BF" stroke-width="1" />
+    <text x="24" y="29" fill="#2DD4BF" font-family="ui-monospace, monospace" font-size="12" font-weight="700">04</text>
+    <text x="14" y="60" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="15" font-weight="700">Studio 4:5 +</text>
+    <text x="14" y="80" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="15" font-weight="700">Comment Cockpit</text>
+    <text x="14" y="108" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">HTML local de un archivo,</text>
+    <text x="14" y="125" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">carruseles PDF 4:5 y cola</text>
+    <text x="14" y="142" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">de comentarios con 1 clic.</text>
+  </g>
+
+  <!-- Connector 4 -> 5 -->
+  <line x1="936" y1="192" x2="962" y2="192" stroke="url(#lineAccent)" stroke-width="2" marker-end="url(#arrowHead)" />
+
+  <!-- Stage 5 -->
+  <g transform="translate(964, 108)">
+    <rect width="200" height="168" rx="12" fill="#131824" stroke="#2DD4BF" stroke-width="1.3" />
+    <rect x="14" y="14" width="34" height="22" rx="6" fill="#152B2B" stroke="#2DD4BF" stroke-width="1" />
+    <text x="24" y="29" fill="#2DD4BF" font-family="ui-monospace, monospace" font-size="12" font-weight="700">05</text>
+    <text x="14" y="60" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="15" font-weight="700">Clic Humano +</text>
+    <text x="14" y="80" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="15" font-weight="700">Espejo SEO</text>
+    <text x="14" y="108" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">0% automatizacion de</text>
+    <text x="14" y="125" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">sesion. Exporta JSON-LD</text>
+    <text x="14" y="142" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">y llms.txt a tu dominio.</text>
+  </g>
+
+  <!-- Bottom Boundary Bar -->
+  <rect x="36" y="298" width="1128" height="36" rx="8" fill="#111622" stroke="#242C3D" stroke-width="1" />
+  <text x="54" y="320.5" fill="#A78BFA" font-family="ui-monospace, monospace" font-size="12">95% PREPARACION DETERMINISTA EN LOCAL</text>
+  <text x="366" y="320.5" fill="#475569" font-family="ui-monospace, monospace" font-size="12">|</text>
+  <text x="386" y="320.5" fill="#2DD4BF" font-family="ui-monospace, monospace" font-size="12">5% PUBLICACION Y INTERACCION HUMANA</text>
+  <text x="692" y="320.5" fill="#475569" font-family="ui-monospace, monospace" font-size="12">|</text>
+  <text x="712" y="320.5" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="12">0% RIESGO DE BANEO EN LINKEDIN</text>
+</svg>

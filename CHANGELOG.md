@@ -1,0 +1,47 @@
+# Changelog
+
+Todos los cambios relevantes de `linkedin-ombra` se documentan en este archivo siguiendo el formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
+
+## [0.6.0] - 2026-12-29
+
+### Añadido
+- **Sistema Visual Cero-Slop (`visual_cards.py` y `python run.py build-visual`):** generador determinista sin dependencias de tarjetas de datos estáticas (SVG), piezas animadas de 6 segundos a 30 fps (HTML5/SVG) y carruseles vectoriales (PDF 1.4) en formatos `1:1` (`1080x1080`), `4:5` (`1080x1350`) y `9:16` (`1080x1920`), con paleta monocromática adaptativa por usuario validada por contraste WCAG >= 4.5:1 y 12 validaciones duras de compilación.
+- **Hook automático `PreToolUse` (`scripts/guard_hook.py` y `guard-check --hook`):** intercepta automáticamente comandos de scraping, lectura de `.env` y escrituras no autorizadas cuando se instala como plugin en Claude Code.
+- **Subcomando `validate-outreach`:** valida notas de invitación (<= 300 caracteres, sin enlaces en frío) y mensajes directos (<= 420 caracteres).
+- **Bandera `--strict` en `lint-post` y `lint-comments`:** exige veredicto `pasa` para pipelines de CI.
+- **Bandera `--version` y script `scripts/sync_version.py`:** fuente única de versión en paquete, CLI y manifiesto.
+- **Fuente única de reglas para agentes (`docs/AGENT-RULES.md`)** referenciada desde `CLAUDE.md`, `AGENTS.md` y `.cursor/rules/ombra.mdc`.
+
+### Cambiado
+- **Motor Anti-Slop ponderado (`humanizer.py`):** score ponderado sobre las 6 señales canónicas con topes por señal roja, detección morfológica de flexiones (`sinergias`, `potenciando`), detección de los 4 tipos de raya (`U+2012..U+2015`), verificación normalizada de cifras con unidades de negocio/tiempo y separación limpia entre bloques y líneas cortas (`broetry`).
+- **Studio 100% offline y accesible (`ui_builders.py`):** eliminadas peticiones externas a Google Fonts, añadido aviso dinámico de borrador editado (`data-original`), pestañas ARIA completas con navegación por flechas, zoom de imágenes accesible por teclado, etiquetas `<label>` en todos los `<textarea>`, regiones `aria-live="polite"`, trampa de foco en lightbox y saneamiento de esquemas URL.
+- **Carrusel PDF y Espejo SEO (`carousel_pdf.py`, `seo_mirror.py`):** validación previa de líneas envueltas sin truncado silencioso, vistas previas por slug, metadatos `/Info` en PDF, desambiguación de colisiones de slug y validación de `website_url`.
+- **Analítica e internacionalización (`analyzers.py`, `roadmap.py`):** soporte completo de coma decimal española en métricas CSV, preservación exacta de marcas de tiempo SRT/VTT, suma exacta del presupuesto semanal por velocidad y ortografía acentuada uniforme en español.
+
+### Corregido
+- URL de clonado en `README.md` y `README.en.md`, carga de archivos `.json` en `--preset`, protección de `ROADMAP.md` ante `init` sin `--force`, códigos de salida diferenciados (`0`/`1`/`2`) en `guard-check` y falsos bloqueos sobre `sync-composio`.
+
+## [0.5.0] - 2026-12-29
+
+### Añadido
+- Puntuación parcial honesta para perfiles auditados vía OAuth de solo lectura (`LINKEDIN_GET_MY_INFO`), separando campos evaluados de campos no entregados por la API.
+
+## [0.4.0] - 2026-12-29
+
+### Añadido
+- Studio HTML unificado de 3 pestañas (`Posts & Calendario`, `Comment Cockpit`, `Diagnóstico & Ruta 30/60/90`) con persistencia en `localStorage`, simulador de pliegue móvil de 210 caracteres y vista previa multimedia `4:5`.
+
+## [0.3.0] - 2026-12-29
+
+### Añadido
+- Bucle de automejora continua (`evolve.py`, subcomandos `learn` y `evolve`), guía `docs/FORMATOS-Y-PROGRAMACION.md`, skill `ombra-video` y lanzador `run.py`.
+
+## [0.2.0] - 2026-12-29
+
+### Añadido
+- Adaptador opcional de auditoría vía Composio OAuth (`composio_adapter.py`, `sync-composio`), inyección personalizada sin residuos de presets demo y guía `docs/CONECTAR-COMPOSIO.md`.
+
+## [0.1.0] - 2026-12-29
+
+### Añadido
+- Versión inicial del motor determinista en Python estándar (`humanizer`, `fingerprint`, `comment_engine`, `analyzers`, `carousel_pdf`, `seo_mirror`, `security_guard`, `onboarding`, `roadmap`), presets y skills modulares.

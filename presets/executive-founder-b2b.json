@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "preset": "executive-founder-b2b",
+  "identity": {
+    "full_name": "Elena Paredes",
+    "headline": "Operaciones B2B sin fricción | Reduzco horas manuales en equipos comerciales y de entrega",
+    "role_or_business": "Fundadora de Taller Norte",
+    "location": "Madrid / LatAm",
+    "linkedin_slug": "elena-paredes-ejemplo",
+    "website_url": "https://tallernorte.example",
+    "booking_url": "https://tallernorte.example/diagnostico",
+    "first_comment_cta": "Si diriges un equipo B2B y quieres revisar el checklist de cuello de botella, lo dejé abierto aquí: https://tallernorte.example/diagnostico"
+  },
+  "objective": {
+    "primary": "clientes_b2b",
+    "starting_stage": "perfil_base",
+    "audience": "Fundadores, COOs y directores comerciales de empresas B2B de 10 a 150 personas",
+    "pain_point": "Fricción operativa en traspasos entre ventas y entrega que erosiona márgenes",
+    "ninety_day_target": "Generar 12 conversaciones calificadas por DM y 3 diagnósticos operativos cerrados"
+  },
+  "cadence": {
+    "speed": "sostenible",
+    "posts_per_week": 3,
+    "comment_batch_size": 5,
+    "cooldown_hours": 20,
+    "preferred_window": "08:30"
+  },
+  "languages": {
+    "primary": "es",
+    "secondary": "en",
+    "primary_ratio": 0.85,
+    "pronoun_style": "tu"
+  },
+  "voices": [
+    {
+      "id": "personal",
+      "label": "Elena Paredes (Personal)",
+      "type": "personal",
+      "accent_hex": "#A78BFA"
+    },
+    {
+      "id": "empresa",
+      "label": "Taller Norte (Página)",
+      "type": "company",
+      "accent_hex": "#2DD4BF"
+    }
+  ],
+  "pillars": [
+    {
+      "id": "cuellos-de-botella",
+      "name": "Diagnóstico operativo",
+      "share": 0.4,
+      "promise": "Casos reales de fricción oculta entre ventas, onboarding y soporte."
+    },
+    {
+      "id": "sistemas-simples",
+      "name": "Sistemas simples que escalan",
+      "share": 0.35,
+      "promise": "Procesos, tableros y automatizaciones mínimas antes de contratar más."
+    },
+    {
+      "id": "criterio-direccion",
+      "name": "Criterio de dirección",
+      "share": 0.25,
+      "promise": "Decisiones de margen, prioridades trimestrales y cultura de ejecución."
+    }
+  ],
+  "visual": {
+    "theme": "editorial_dark",
+    "carousel_aspect_ratio": "4:5",
+    "accent_hex": "#2DD4BF",
+    "include_comment_cockpit": true
+  },
+  "policy": {
+    "max_hashtags": 0,
+    "max_paragraph_chars": 320,
+    "fold_chars": 210,
+    "min_post_chars": 280,
+    "max_post_chars": 2800,
+    "allow_outbound_links_in_body": false,
+    "max_emojis_post": 2,
+    "max_emojis_comment": 1,
+    "max_comment_question_ratio": 0.4,
+    "require_closing_trigger": true,
+    "blocked_topics": [],
+    "custom_banned_phrases": [
+      "en el mundo actual",
+      "game changer",
+      "desbloquea tu potencial",
+      "sinergia disruptiva"
+    ],
+    "allowed_jargon": []
+  }
+}

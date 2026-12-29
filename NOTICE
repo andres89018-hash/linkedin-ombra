@@ -1,0 +1,12 @@
+linkedin-ombra
+Copyright (c) 2026 Andrés Valero (https://soyandresvalero.com)
+License: MIT (see LICENSE)
+
+This project is independent and MIT-licensed.
+Parts of the skill-workflow approach were inspired by LinkedIn Architect (MIT, Enrique Rocha),
+whose notice is acknowledged in THIRD-PARTY.md.
+
+If you redistribute or build upon linkedin-ombra, please retain the MIT copyright notice
+and visible attribution to Andrés Valero (https://soyandresvalero.com).
+
+LinkedIn is a trademark of LinkedIn Corporation. This project is independent and not affiliated with LinkedIn.

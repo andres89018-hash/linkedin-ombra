@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0.0",
+  "preset": "ai-tech-builder",
+  "identity": {
+    "full_name": "Mateo Silva",
+    "headline": "Ingeniero de IA en producción | Evaluaciones, agentes fiables y sistemas de baja latencia",
+    "role_or_business": "Principal Systems & AI Engineer",
+    "location": "Bogotá / Remoto",
+    "linkedin_slug": "mateo-silva-ejemplo",
+    "website_url": "https://mateosilva.example",
+    "booking_url": "https://mateosilva.example/notas",
+    "first_comment_cta": "Publiqué las notas técnicas y el esquema reproducible aquí: https://mateosilva.example/notas"
+  },
+  "objective": {
+    "primary": "autoridad_tecnica",
+    "starting_stage": "perfil_base",
+    "audience": "Ingenieros senior, CTOs, fundadores técnicos y líderes de producto de IA",
+    "pain_point": "Equipos desplegando agentes sin evaluaciones reproducibles ni control de latencia",
+    "ninety_day_target": "Publicar 12 notas técnicas reproducibles y consolidar 3 invitaciones a charlas o alianzas"
+  },
+  "cadence": {
+    "speed": "sostenible",
+    "posts_per_week": 3,
+    "comment_batch_size": 5,
+    "cooldown_hours": 20,
+    "preferred_window": "09:00"
+  },
+  "languages": {
+    "primary": "es",
+    "secondary": "en",
+    "primary_ratio": 0.8,
+    "pronoun_style": "tu"
+  },
+  "voices": [
+    {
+      "id": "personal",
+      "label": "Mateo Silva (Personal)",
+      "type": "personal",
+      "accent_hex": "#A78BFA"
+    }
+  ],
+  "pillars": [
+    {
+      "id": "evals-produccion",
+      "name": "Evaluaciones y fiabilidad",
+      "share": 0.4,
+      "promise": "Cómo medir si un cambio de prompt o modelo realmente mejora en producción."
+    },
+    {
+      "id": "arquitectura-agentes",
+      "name": "Arquitectura de agentes",
+      "share": 0.35,
+      "promise": "Patrones de memoria, herramientas, latencia y control de costos."
+    },
+    {
+      "id": "lecciones-codigo",
+      "name": "Bitácora de ingeniería",
+      "share": 0.25,
+      "promise": "Errores reales, depuración y simplificación de stacks de IA."
+    }
+  ],
+  "visual": {
+    "theme": "graphite_violet",
+    "carousel_aspect_ratio": "4:5",
+    "accent_hex": "#A78BFA",
+    "include_comment_cockpit": true
+  },
+  "policy": {
+    "max_hashtags": 0,
+    "max_paragraph_chars": 320,
+    "fold_chars": 210,
+    "min_post_chars": 280,
+    "max_post_chars": 2800,
+    "allow_outbound_links_in_body": false,
+    "max_emojis_post": 2,
+    "max_emojis_comment": 1,
+    "max_comment_question_ratio": 0.4,
+    "require_closing_trigger": true,
+    "blocked_topics": [],
+    "custom_banned_phrases": [
+      "la IA lo cambiará todo",
+      "revolucionario",
+      "10x garantizado",
+      "en la era de la inteligencia artificial"
+    ],
+    "allowed_jargon": []
+  }
+}
