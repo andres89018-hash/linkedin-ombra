@@ -22,7 +22,7 @@ If you have real professional substance, engineering craft, or operational exper
 - **6 deterministic anti-slop signals**: a pure-Python guard flags AI cliches, filler phrasing, em-dashes, and weak hooks before a draft ever leaves your machine.
 - **`[FALTA_EVIDENCIA]` on unsourced claims**: whenever a draft makes an unsupported numerical claim, it is flagged with `[FALTA_EVIDENCIA: ...]` instead of inventing numbers.
 - **No scraping or session cookies: final click is yours**: **95% local deterministic prep + 5% human click**. No session cookies, no browser automation, no scraping.
-- **Zero-Slop Visual System + HTML Studio & Comment Cockpit**: compiles static vector SVGs, 6.0-second @ 30fps animated data cards, vector PDF 1.4 carousels (`1:1`, `4:5`, `9:16`), and a self-contained local HTML Studio to inspect drafts and run your daily commenting queue with one-click copy.
+- **Zero Static Posts (Measured Motion on Every Post) + HTML Studio**: every post created with `ombra-post` or `ombra-semana` pairs the copy with one of **4 measured-motion archetypes** (`line_finding`, `bar_mass`, `ring_gauge`, `step_sequence`) at `4.2s @ 30fps` (single movement `< 2.4s`, `>= 1.5s` stillness, Economist warm ground `#F7F5F0` or night `#000910`, single accent `#0062FD` max 2 uses, zero bounce `y <= 1`, zero infinite loops, 1-click `.webm`/`.mp4` export, and **58 deterministic validations `V01..V58`**) or a native short video, integrated into `Studio-Ombra.html` and the Comment Cockpit.
 
 ---
 
@@ -148,7 +148,7 @@ Located in `skills/`, designed to work alongside the deterministic CLI:
 | # | Skill | Purpose |
 | :---: | :--- | :--- |
 | 01 | `ombra-iniciar` | Diagnostic onboarding (Composio or offline), goal, pace, and `ombra-workspace/` init |
-| 02 | `ombra-post` | 3 hooks (<210 chars), proof-anchored draft, `lint-post`, and `build-ui` |
+| 02 | `ombra-post` | 3 hooks (<210 chars), proof-anchored draft + mandatory animated piece, `lint-post`, and `build-ui` |
 | 03 | `ombra-comentar` | 3 to 5 daily comments (6 plays, Echo check, <=40% questions) and Comment Cockpit |
 | 04 | `ombra-bandeja` | Post replies, DM triage (`triage-dms`), and ethical 1-to-1 follow-ups |
 | 05 | `ombra-perfil` | 100-point rubric (`score-profile` / `sync-composio`) and ES/EN profile rewrite |
@@ -158,7 +158,7 @@ Located in `skills/`, designed to work alongside the deterministic CLI:
 | 09 | `ombra-reciclar` | Extracts code-verified verbatim quotes from notes or `.srt`/`.vtt` (`chunk-transcript`) |
 | 10 | `ombra-auditoria` | LinkedIn CSV/JSON export analysis (`analyze-export`) for Repeat / Drop / Test decisions |
 | 11 | `ombra-seo` | Owned-media mirror with `TechArticle` JSON-LD and `llms.txt` (`build-seo`) |
-| 12 | `ombra-visual` | Zero-slop visual data cards: static SVG, 6.0s @ 30fps animated card, and vector PDF (`build-visual`) |
+| 12 | `ombra-visual` | Zero Static Posts: 4 measured-motion archetypes (`line_finding`, `bar_mass`, `ring_gauge`, `step_sequence`), `4.2s @ 30fps`, 1-click `.webm`/`.mp4` export, and 58 validations `V01..V58` (`build-visual`) |
 
 ---
 
@@ -179,7 +179,7 @@ All commands run locally using only the Python standard library (`python run.py 
 | `lint-comments --build-cockpit` | Validates your daily comment batch and rebuilds the HTML Comment Cockpit |
 | `validate-outreach <file.json>` | Validates 1-to-1 outreach drafts against anti-spam and ethical tone checks |
 | `score-profile` | Scores your LinkedIn profile against the 100-point SEO rubric |
-| `build-visual <cards.json>` | Generates static vector SVGs, 6.0s @ 30fps animated data cards, and vector PDF 1.4 carousels (`1:1`, `4:5`, `9:16`) with 12 anti-slop checks |
+| `build-visual <cards.json>` | Compiles the 4 measured-motion archetypes (`4.2s @ 30fps`, 1-click `.webm`/`.mp4` export, static SVG, and vector PDF 1.4 `1:1`/`4:5`/`9:16`) with **58 deterministic validations (`V01..V58`)** |
 | `build-carousel <script.json>` | Compiles a native 4:5 PDF carousel with zero external dependencies |
 | `build-ui` | Builds the single-file Visual HTML Studio + Comment Cockpit |
 | `build-seo` | Exports owned-media HTML with `TechArticle` JSON-LD and updates `llms.txt` |
@@ -191,7 +191,7 @@ All commands run locally using only the Python standard library (`python run.py 
 
 ## Zero-Slop Visual System, HTML Studio & Owned-Media SEO
 
-- **Visual Data Cards & Animated Exports (`build-visual` / `skills/ombra-visual/SKILL.md`)**: generates static vector SVGs, **6.0-second @ 30fps animated data cards**, and vector PDF 1.4 carousels (`1:1`, `4:5`, `9:16`) using an **adaptive per-person monochrome palette** (`visual.accent_hex`, customizable via `python run.py learn --kind visual_hue --value "#HEX"` with automatic WCAG `>= 4.5:1` contrast verification) and 12 hard anti-slop build checks.
+- **Zero Static Posts & 3-Part Visual System (`build-visual` / `docs/visual/README.md`)**: every `ombra-post` or `ombra-semana` draft ships with measured motion using 1 of the 4 archetypes (`line_finding`, `bar_mass`, `ring_gauge`, `step_sequence`) or a native short video (`ombra-video`). Fixed `4.2s @ 30fps` choreography, single movement `< 2.4s`, `>= 1.5s` stillness (`reposo`), Economist warm ground `#F7F5F0` or night `#000910`, single accent `#0062FD` (max 2 uses, customizable via `python run.py learn --kind visual_hue --value "#HEX"`), zero bounce (`y <= 1`), zero infinite loops, **1-click `.webm`/`.mp4` video export** from the HTML player, and **58 deterministic build validations (`V01..V58`)**.
 - **Single-File Visual HTML Studio**: open `Studio-Ombra.html` in any local browser. Includes post previews, 4:5 slide previews, anti-slop audit badges, and the **Comment Cockpit** with one-click copy buttons.
 - **Zero-Dependency 4:5 PDF Carousels**: generates clean vector PDF documents ready for LinkedIn upload using only the Python standard library (`zlib` + raw PDF primitives).
 - **Owned-Media SEO Mirror**: LinkedIn is rented land. `build-seo` turns your best posts into indexable owned-media assets with `TechArticle` JSON-LD structured data and an `llms.txt` index ready for search engines and AI assistants.

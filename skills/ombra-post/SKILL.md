@@ -25,7 +25,7 @@ Draft, verify, and lint a high-signal LinkedIn post anchored strictly in real ev
 6. **Regla Anti-Aburrimiento (Piel y Tensión)**:
    - **Prohibidos los arranques tibios de anuncio**: nunca abras con `"Hoy terminé..."`, `"Quiero compartir..."`, `"Me complace compartir..."`, `"En este post..."`, `"Hoy les quiero hablar..."` ni `"Over the past year..."`. Abre con un choque, una escena concreta o una confesión directa que frene el scroll.
    - **Prohibidos los ensayos de manual 1-2-3 sin escena real**: no redactes listas abstractas numeradas (`1. ... 2. ... 3. ...`) que suenen a clase corporativa. Cuenta primero el conflicto, el error o el momento real vivido antes de enumerar criterios.
-   - **Activo visual obligatorio si supera 700 caracteres**: cuando un post supere 700 chars, elige un recurso visual deliberado (foto real, captura de pantalla, diagrama 4:5 o carrusel PDF) para que nunca sea un muro de "solo letras".
+   - **Cero Posts Quietos (Movimiento Medido en Cada Publicación)**: cada post creado con `ombra-post` u `ombra-semana` DEBE ir acompañado de una pieza animada de retención compilada con `python run.py build-visual` usando uno de los 4 arquetipos (`line_finding`, `bar_mass`, `ring_gauge` o `step_sequence`) con duración `4,2 s @ 30 fps`, un único movimiento `< 2,4 s`, `>= 1,5 s` de reposo y exportación `.webm`/`.mp4` en 1 clic (o de un video nativo corto vía `ombra-video`). Vincula `visual_html_path` (o `video_path`) en `colas/posts.json` para que `Studio-Ombra.html` muestre la insignia `Animación activa · Retención` y el botón de exportación directa.
 7. **95% / 5% split**: Prepare the final draft and update `Studio-Ombra.html`; the user copies and publishes manually on LinkedIn.
 
 ## Step-by-Step Workflow
@@ -40,11 +40,12 @@ Draft, verify, and lint a high-signal LinkedIn post anchored strictly in real ev
    python run.py lint-post ombra-workspace/borradores/<post-file>
    ```
 7. Fix any lint errors or warnings (fold length, clichés, em-dashes, links in body, hashtags) and re-run `python run.py lint-post` until it passes cleanly.
-8. Rebuild the local Studio UI:
+8. Generate the companion measured-motion visual asset (`line_finding`, `bar_mass`, `ring_gauge`, or `step_sequence`) via `python run.py build-visual <cards.json>` (unless the post is paired with a native short video via `ombra-video`) and attach `visual_html_path` in `ombra-workspace/colas/posts.json`.
+9. Rebuild the local Studio UI:
    ```bash
    python run.py build-ui
    ```
-9. Deliver the final post, `first_comment_cta`, lint summary, and any `[FALTA_EVIDENCIA: ...]` items the user needs to fill before clicking Publish.
+10. Deliver the final post, `first_comment_cta`, lint summary, companion animated asset path, and any `[FALTA_EVIDENCIA: ...]` items the user needs to fill before clicking Publish.
 
 ## Completion Checklist
 
@@ -53,5 +54,5 @@ Draft, verify, and lint a high-signal LinkedIn post anchored strictly in real ev
 - [ ] Zero em-dashes, zero clichés, zero hashtags (unless requested), zero links in post body.
 - [ ] External links placed in `first_comment_cta`.
 - [ ] `python run.py lint-post` passed with zero errors (and no `piel_y_tension` warnings left unresolved).
-- [ ] Posts over 700 characters specify a deliberate visual asset (real photo, screenshot, 4:5 diagram, or carousel).
+- [ ] Cero Posts Quietos: companion animated piece generated via `python run.py build-visual` (`line_finding`, `bar_mass`, `ring_gauge`, or `step_sequence`) or native short video attached in `colas/posts.json`.
 - [ ] `python run.py build-ui` executed to refresh `Studio-Ombra.html`.

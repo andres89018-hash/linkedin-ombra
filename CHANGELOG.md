@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de `linkedin-ombra` se documentan en este archivo siguiendo el formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.7.0] - 2026-12-29
+
+### Añadido
+- **Regla "Cero Posts Quietos" y 4 Arquetipos de Movimiento Medido (`visual_cards.py`):** soporte completo para `line_finding` (*The Economist* / *Datawrapper*), `bar_mass` (*GitHub Unwrapped*), `ring_gauge` (*Health Ring*) y `step_sequence` (*Apple Music* / *Linear*), con presupuesto de `4,2 s @ 30 fps`, asentamiento `< 2.400 ms`, reposo final `>= 1.500 ms`, curvas `expo-out` y `quint-out` sin rebote (`y <= 1`) y soporte de `prefers-reduced-motion: reduce`.
+- **Exportador en 1 clic a video real para LinkedIn (`30 fps`):** grabación directa desde el reproductor Canvas HTML5 (`captureStream(30)` + `MediaRecorder` en `.mp4`/`.webm`) sin dependencias externas ni FFmpeg.
+- **58 Validaciones Deterministas de Diseño y Movimiento (`V01..V58` / `P01..P38`):** auditoría automática (`audit_visual_output` y `validate_visual_spec`) que bloquea blanco puro `#FFFFFF` como campo, degradados, glow/sombras, píldoras decorativas, neón (`S > 85%`), leyendas, textos `< 30 px` (`28 px` solo en fuente), bucles infinitos, sobrepasos y falta de reposo.
+- **Trilogía documental del sistema visual en `docs/visual/`** (`01-sistema-base.md`, `02-referencias-tarjetas-datos.md`, `03-animacion-y-prohibiciones.md`).
+
 ## [0.6.0] - 2026-12-29
 
 ### Añadido

@@ -599,6 +599,24 @@ def build_studio_html(
             else ""
         )
 
+        visual_html_src = str(post.get("visual_html_path") or "").strip()
+        has_motion = bool(
+            visual_html_src
+            or post.get("video_path")
+            or str(post.get("format", "")).lower() in ("visual_anim", "video_short", "video")
+        )
+        if has_motion:
+            motion_pill = '<span class="pill" style="border-color:#4ADE8066;color:#4ADE80;">Animación activa · Retención</span>'
+            if visual_html_src and not visual_html_src.lower().startswith(("javascript:", "data:", "vbscript:")):
+                safe_v_href = html.escape(visual_html_src, quote=True)
+                motion_pill += (
+                    f' <a class="btn-link" href="{safe_v_href}" target="_blank" '
+                    f'rel="noopener noreferrer" style="padding:4px 10px;font-size:11px;">'
+                    f"Abrir reproductor / Exportar video 30fps ↗</a>"
+                )
+        else:
+            motion_pill = '<span class="pill" style="border-color:#FBBF2466;color:#FBBF24;">Falta animación (post quieto)</span>'
+
         frame_html = _render_media_frame(
             post=post,
             title_esc=title,
@@ -656,6 +674,7 @@ def build_studio_html(
       <span class="pill" style="border-color:{accent};color:{accent};">{voice_label}</span>
       <span class="pill">{pillar}</span>
       <span class="pill">{fmt_label}</span>
+      {motion_pill}
       {scheduled_pill}
       <span class="pill status-{html.escape(status, quote=True)}">{html.escape(status.upper())}</span>
     </div>

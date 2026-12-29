@@ -22,7 +22,7 @@ Si tienes trabajo real, criterio técnico o experiencia operativa, **`linkedin-o
 - **6 señales deterministas anti-slop**: guardia en Python puro que detecta clichés de IA, frases vacías, exceso de adornos y ganchos débiles antes de que salgan de tu computadora.
 - **`[FALTA_EVIDENCIA]` ante cifras sin respaldo**: si un borrador afirma un dato sin respaldo en tu memoria de pruebas, el sistema lo marca como `[FALTA_EVIDENCIA: ...]` en lugar de inventar porcentajes.
 - **Sin scraping ni cookies: el clic final es tuyo**: **95% preparación determinista local + 5% clic humano**. Nunca pide cookies, nunca automatiza el navegador, nunca toca tu sesión de LinkedIn.
-- **Sistema Visual Cero-Slop + Studio HTML + Comment Cockpit**: genera tarjetas vectoriales SVG, piezas animadas de 6,0 s a 30 fps, carruseles PDF 1.4 (`1:1`, `4:5`, `9:16`) y un archivo HTML local autónomo para revisar borradores y ejecutar tu cola diaria de comentarios con 1 clic de copiado.
+- **Cero Posts Quietos (Movimiento Medido en Cada Publicación) + Studio HTML**: cada post creado con `ombra-post` u `ombra-semana` se acompaña con uno de los **4 arquetipos animados** (`line_finding`, `bar_mass`, `ring_gauge`, `step_sequence`) de `4,2 s @ 30 fps` (un único movimiento `< 2,4 s`, `>= 1,5 s` de reposo, fondo Economist `#F7F5F0` o noche `#000910`, acento `#0062FD` máx. 2 usos, cero rebote `y <= 1`, cero bucles infinitos, exportación `.webm`/`.mp4` en 1 clic y **58 validaciones `V01..V58`**) o un video nativo corto, integrado en `Studio-Ombra.html` y el Comment Cockpit.
 
 ---
 
@@ -148,7 +148,7 @@ Ubicados en `skills/`, pensados para trabajar junto al CLI determinista:
 | # | Skill | Propósito |
 | :---: | :--- | :--- |
 | 01 | `ombra-iniciar` | Entrevista diagnóstica (Composio u offline), meta, ritmo e inicialización de `ombra-workspace/` |
-| 02 | `ombra-post` | 3 ganchos (<210 chars), borrador anclado a pruebas, `lint-post` y `build-ui` |
+| 02 | `ombra-post` | 3 ganchos (<210 chars), borrador anclado a pruebas + pieza animada obligatoria, `lint-post` y `build-ui` |
 | 03 | `ombra-comentar` | 3 a 5 comentarios diarios (6 jugadas, chequeo Echo, <=40% preguntas) y Comment Cockpit |
 | 04 | `ombra-bandeja` | Respuestas a comentarios, triaje de DMs (`triage-dms`) y seguimientos 1 a 1 |
 | 05 | `ombra-perfil` | Rúbrica de 100 puntos (`score-profile` / `sync-composio`) y reescritura ES/EN |
@@ -158,7 +158,7 @@ Ubicados en `skills/`, pensados para trabajar junto al CLI determinista:
 | 09 | `ombra-reciclar` | Extrae citas literales verificadas desde notas o `.srt`/`.vtt` (`chunk-transcript`) |
 | 10 | `ombra-auditoria` | Análisis de exports CSV/JSON de LinkedIn (`analyze-export`) para Repetir / Cortar / Probar |
 | 11 | `ombra-seo` | Espejo en medios propios con `TechArticle` JSON-LD y `llms.txt` (`build-seo`) |
-| 12 | `ombra-visual` | Tarjetas visuales de datos cero-slop: SVG estático, pieza animada de 6,0 s a 30 fps y PDF vectorial (`build-visual`) |
+| 12 | `ombra-visual` | Cero Posts Quietos: 4 arquetipos animados (`line_finding`, `bar_mass`, `ring_gauge`, `step_sequence`), `4,2 s @ 30 fps`, exportación `.webm`/`.mp4` en 1 clic y 58 validaciones `V01..V58` (`build-visual`) |
 
 ---
 
@@ -179,7 +179,7 @@ Todos los comandos corren en local con Python estándar (`python run.py <comando
 | `lint-comments --build-cockpit` | Valida tu lote diario de comentarios y reconstruye el Comment Cockpit HTML |
 | `validate-outreach <archivo.json>` | Valida borradores de mensajes 1 a 1 contra reglas anti-spam y tono ético |
 | `score-profile` | Evalúa tu perfil de LinkedIn sobre la rúbrica SEO de 100 puntos |
-| `build-visual <tarjetas.json>` | Genera tarjetas SVG estáticas, pieza animada de 6,0 s @ 30 fps y PDF vectorial 1.4 (`1:1`, `4:5`, `9:16`) con 12 compuertas anti-slop |
+| `build-visual <tarjetas.json>` | Compila los 4 arquetipos de movimiento medido (`4,2 s @ 30 fps`, exportación `.webm`/`.mp4` en 1 clic, SVG y PDF 1.4 `1:1`/`4:5`/`9:16`) con **58 validaciones deterministas (`V01..V58`)** |
 | `build-carousel <guion.json>` | Compila un carrusel PDF 4:5 nativo sin dependencias externas |
 | `build-ui` | Genera el Studio Visual HTML autónomo + Comment Cockpit |
 | `build-seo` | Genera HTML con `TechArticle` JSON-LD y actualiza `llms.txt` |
@@ -191,7 +191,7 @@ Todos los comandos corren en local con Python estándar (`python run.py <comando
 
 ## Sistema Visual Cero-Slop, Studio HTML y Espejo SEO
 
-- **Tarjetas Visuales y Datos Animados (`build-visual` / `skills/ombra-visual/SKILL.md`)**: genera SVG vectoriales estáticos, **tarjetas de datos animadas de 6,0 s a 30 fps** y carruseles PDF 1.4 vectoriales (`1:1`, `4:5`, `9:16`) con una **paleta monocromática adaptativa por persona** (`visual.accent_hex`, personalizable con `python run.py learn --kind visual_hue --value "#HEX"` y verificación automática de contraste WCAG `>= 4.5:1`) más 12 validaciones duras anti-slop en tiempo de compilación.
+- **Cero Posts Quietos y Sistema Visual de 3 Partes (`build-visual` / `docs/visual/README.md`)**: todo post de `ombra-post` u `ombra-semana` se publica con movimiento medido usando 1 de los 4 arquetipos (`line_finding`, `bar_mass`, `ring_gauge`, `step_sequence`) o un video nativo corto (`ombra-video`). Duración fija `4,2 s @ 30 fps`, un único movimiento `< 2,4 s`, `>= 1,5 s` de reposo editorial, fondo cálido Economist `#F7F5F0` o noche `#000910`, acento único `#0062FD` (máx. 2 usos, personalizable con `python run.py learn --kind visual_hue --value "#HEX"`), cero rebote (`y <= 1`), cero bucles infinitos, **exportación `.webm`/`.mp4` en 1 clic** desde el reproductor HTML y **58 validaciones deterministas (`V01..V58`)**.
 - **Studio Visual HTML (un solo archivo)**: abre `Studio-Ombra.html` en cualquier navegador local. Incluye previsualización de posts, vista previa de láminas `4:5`, semáforo de auditoría anti-slop y **Comment Cockpit** con botones de copiado en 1 clic.
 - **Carruseles PDF 4:5 sin dependencias**: genera documentos PDF vectoriales listos para subir a LinkedIn usando únicamente la librería estándar de Python (`zlib` + primitivas PDF).
 - **Espejo SEO de Medios Propios**: LinkedIn es tierra alquilada. `build-seo` convierte tus piezas clave en activos indexables para tu sitio web con esquema `TechArticle` JSON-LD y un índice `llms.txt` listo para motores de búsqueda y asistentes de IA.

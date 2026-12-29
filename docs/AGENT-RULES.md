@@ -1,4 +1,4 @@
-# Reglas Canónicas para Agentes — `linkedin-ombra`
+# Reglas Canónicas para Agentes: `linkedin-ombra`
 
 Este documento es la **fuente única de verdad** operativa para cualquier asistente o agente de programación (Claude Code, Antigravity, Codex, Cursor, Windsurf u otro) que opere sobre `linkedin-ombra`.
 
@@ -31,7 +31,8 @@ Conforme la persona conversa en lenguaje natural, evoluciona su sombra privada e
    - Cero rayas (`U+2012..U+2015`) ni doble guion (` -- `) en prosa para LinkedIn.
    - Cero clichés corporativos o de IA, cero hashtags por defecto y cero enlaces crudos en el cuerpo del post (los enlaces van en `first_comment_cta`).
    - En rondas de comentarios (`>= 3`), máximo `40%` pueden cerrar con `?`.
-   - En tarjetas visuales de datos (`ombra-visual`), aplica estrictamente 1 solo matiz + negro + blanco, 2 familias tipográficas, 4 tamaños (`>= 24px`), delta calculado por código y `>= 30%` de aire.
+   - **Cero Posts Quietos (Movimiento Medido en Cada Publicación):** todo post creado con `ombra-post` u `ombra-semana` DEBE acompañar el texto con uno de los 4 arquetipos animados (`line_finding`, `bar_mass`, `ring_gauge` o `step_sequence`) compilados con `python run.py build-visual` (o con un video nativo corto vía `ombra-video`).
+   - En tarjetas visuales animadas (`ombra-visual`, ver `docs/visual/README.md`): duración fija `4,2 s` @ `30 fps`, un único movimiento `< 2,4 s`, `>= 1,5 s` de reposo editorial, fondo cálido Economist `#F7F5F0` (o noche `#000910`), un solo acento `#0062FD` (máximo 2 usos), cero rebote (`y <= 1`), cero bucles infinitos, exportación de video `.webm`/`.mp4` en 1 clic desde el reproductor HTML y **58 validaciones deterministas (`V01..V58`)**.
 3. **Confirmación humana y seguridad:** nunca automatices navegadores ni scraping sobre `linkedin.com`, nunca leas `.env` ni llaves privadas y nunca incluyas atribución de `linkedin-ombra` dentro del texto de los posts o comentarios del usuario.
 4. **Aislamiento de privacidad:** escribe todo material personal exclusivamente dentro de `ombra-workspace/` (ignorado por Git).
 
@@ -67,8 +68,8 @@ Usa siempre `python run.py <subcomando>` (no requiere `pip install` ni `PYTHONPA
 
 Lee el `SKILL.md` correspondiente antes de ejecutar la tarea:
 - `ombra-iniciar`: diagnóstico de línea base y entrevista en `<= 4` turnos -> `init`
-- `ombra-post`: 3 arranques (`< 210` caracteres), borrador con evidencia -> `lint-post` + `build-ui`
-- `ombra-visual`: tarjetas de datos estáticas (SVG), animadas de 6 s (HTML5) y PDF vectorial (`1:1`, `4:5`, `9:16`) -> `build-visual`
+- `ombra-post`: 3 arranques (`< 210` caracteres), borrador con evidencia + pieza animada obligatoria -> `lint-post` + `build-visual` + `build-ui`
+- `ombra-visual`: 4 arquetipos de movimiento medido (`line_finding`, `bar_mass`, `ring_gauge`, `step_sequence`) de `4,2 s` @ `30 fps` (exportación `.webm`/`.mp4` en 1 clic, SVG y PDF vectorial `1:1`, `4:5`, `9:16`) con 58 validaciones (`V01..V58`) -> `build-visual`
 - `ombra-carrusel`: carruseles editoriales `4:5` (`1080x1350`) en PDF 1.4 -> `build-carousel`
 - `ombra-video`: guiones de video nativo corto (`30-60 s`) + texto acompañante -> `lint-post` + `build-ui`
 - `ombra-comentar`: ronda diaria de 3 a 5 comentarios (6 jugadas, eco semántico, `<= 40%` `?`) -> `lint-comments --build-cockpit`

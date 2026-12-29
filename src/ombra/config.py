@@ -110,6 +110,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "accent_hex": "#0062FD",
         "wordmark": "",
         "locale": "es",
+        "ground_mode": "warm",
     },
     "policy": {
         "max_hashtags": 0,
@@ -123,6 +124,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "max_emojis_comment": 1,
         "max_comment_question_ratio": 0.4,
         "require_closing_trigger": True,
+        "require_visual_motion": True,
         "blocked_topics": [],
         "custom_banned_phrases": [],
         "allowed_jargon": [],

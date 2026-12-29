@@ -270,6 +270,7 @@ def evaluate_post(
     fingerprint: dict[str, Any] | None = None,
     allow_missing_evidence: bool = False,
     strict: bool = False,
+    has_motion_asset: bool | None = None,
 ) -> dict[str, Any]:
     """Evaluate a LinkedIn draft against the 6 canonical deterministic quality signals."""
     policy = _resolve_policy(config)
@@ -497,6 +498,12 @@ def evaluate_post(
             s6_warn.append(
                 "El cierre no incluye pregunta concreta ni invitación clara a conversar."
             )
+
+    if has_motion_asset is False and bool(policy.get("require_visual_motion", True)):
+        notes.append(
+            "Retención visual: este borrador aún no tiene pieza animada asociada. "
+            "Genera una con 'python run.py build-visual' (line_finding, bar_mass, ring_gauge o step_sequence)."
+        )
 
     signals = {
         "huellas_ia": _make_signal("Huellas IA y formato", s1_err, s1_warn),

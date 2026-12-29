@@ -564,9 +564,11 @@ class TestCliOnboardingRoadmapAndErrors(unittest.TestCase):
             self.assertEqual(cfg["identity"]["full_name"], "Elena Paredes")
 
     def test_b06_version_flag(self) -> None:
+        from ombra import __version__
+
         rc, out, _ = _run_cli(["--version"])
         self.assertEqual(rc, 0)
-        self.assertIn("linkedin-ombra 0.6.0", out)
+        self.assertIn(f"linkedin-ombra {__version__}", out)
 
     def test_b07_missing_file_friendly_spanish_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1348,6 +1350,180 @@ class TestVisualCardsSystem(unittest.TestCase):
         rc_strict, _, _ = _run_cli(["lint-post", "-", "--strict"], stdin_text=revisar_post)
         self.assertEqual(rc_default, 0)
         self.assertEqual(rc_strict, 2)
+
+
+class TestMotionAnd58Prohibitions(unittest.TestCase):
+    def test_four_animated_archetypes_pass_all_58_checks_and_motion_budget(self) -> None:
+        from ombra.visual_cards import build_visual_deck
+
+        archetype_specs = [
+            {
+                "title": "Arquetipo línea",
+                "format": "4:5",
+                "ground_mode": "warm",
+                "finding": "La audiencia crece más del triple",
+                "value": 529,
+                "unit": "seguidores",
+                "series": [123, 255, 351, 502, 529],
+                "dates": ["29 sep", "28 oct", "15 nov", "15 dic", "29 dic"],
+                "annotation": {"index": 3, "text": "pico"},
+                "source": "Fuente: LinkedIn Analytics, 2026",
+                "pattern": "line_finding",
+            },
+            {
+                "title": "Arquetipo barras",
+                "format": "1:1",
+                "ground_mode": "warm",
+                "finding": "El ciclo cae a menos de la mitad",
+                "value": 22,
+                "unit": "días de cierre",
+                "series": [48, 39, 31, 22],
+                "dates": ["15 sep", "15 oct", "15 nov", "15 dic"],
+                "source": "Fuente: Pipeline B2B interno, 2026",
+                "pattern": "bar_mass",
+            },
+            {
+                "title": "Arquetipo anillo",
+                "format": "1:1",
+                "ground_mode": "dark",
+                "finding": "Supera el 94% de precisión en pruebas",
+                "value": 94,
+                "unit": "por ciento validado",
+                "source": "Fuente: Suite determinista CI, 2026",
+                "pattern": "ring_gauge",
+            },
+            {
+                "title": "Arquetipo secuencia",
+                "format": "4:5",
+                "ground_mode": "dark",
+                "finding": "Frenos que separan una demo de producción",
+                "value": 3,
+                "unit": "capas de control",
+                "steps": [
+                    "01 · Filtro previo descarta entradas rotas sin gastar tokens",
+                    "02 · El modelo propone JSON sin permisos de escritura",
+                    "03 · Guardia en código valida identidad y límites reales",
+                ],
+                "source": "Fuente: Arquitectura de agentes en producción, 2026",
+                "pattern": "step_sequence",
+            },
+        ]
+
+        for spec in archetype_specs:
+            with tempfile.TemporaryDirectory() as tmp:
+                res = build_visual_deck(spec, out_dir=tmp)
+                self.assertTrue(res["ok"], msg=f"{spec['pattern']} failed: {res.get('errors')}")
+                report = res["validation_report"]
+                self.assertTrue(report["ok"], msg=f"{spec['pattern']} violations: {report['violations']}")
+                self.assertEqual(report["total_checks"], 58)
+                self.assertEqual(report["passed_checks"], 58)
+                self.assertLessEqual(report["last_anim_end_ms"], 2400)
+                self.assertGreaterEqual(report["stillness_ms"], 1500)
+
+                svg_txt = Path(res["svg_paths"][0]).read_text(encoding="utf-8")
+                html_txt = Path(res["html_path"]).read_text(encoding="utf-8")
+                self.assertNotIn("linearGradient", svg_txt)
+                self.assertNotIn("feGaussianBlur", svg_txt)
+                self.assertIn("prefers-reduced-motion: reduce", html_txt)
+                self.assertIn("captureStream", html_txt)
+                self.assertIn("MediaRecorder", html_txt)
+
+    def test_prohibitions_v25_series_ground_and_felton_breakout(self) -> None:
+        from ombra.visual_cards import validate_visual_spec
+
+        inconsistent_series = {
+            "series_id": "serie-trimestral",
+            "format": "4:5",
+            "cards": [
+                {"pattern": "line_finding", "ground_mode": "warm", "label": "Leads nuevos", "series": [10, 25], "dates": ["ene", "feb"]},
+                {"pattern": "line_finding", "ground_mode": "dark", "label": "Cierres B2B", "series": [4, 9], "dates": ["ene", "feb"]},
+                {"pattern": "line_finding", "ground_mode": "warm", "label": "Retención anual", "series": [80, 92], "dates": ["ene", "feb"]},
+            ],
+        }
+        self.assertTrue(validate_visual_spec(inconsistent_series))
+
+        felton_valid = json.loads(json.dumps(inconsistent_series))
+        felton_valid["cards"][1]["category_change"] = True
+        self.assertEqual(validate_visual_spec(felton_valid), [])
+
+    def test_prohibitions_v26_pure_white_v46_number_in_words_v47_copy_blacklist(self) -> None:
+        from ombra.visual_cards import validate_visual_spec
+
+        pure_white = {
+            "format": "1:1",
+            "ground": "#FFFFFF",
+            "label": "Clientes activos",
+            "series": [10, 20],
+            "dates": ["ene", "feb"],
+        }
+        self.assertTrue(validate_visual_spec(pure_white))
+
+        marketing_slop = {
+            "format": "1:1",
+            "finding": "Descubre la magia de crecer hoy",
+            "series": [10, 20],
+            "dates": ["ene", "feb"],
+        }
+        self.assertTrue(validate_visual_spec(marketing_slop))
+
+        repeated_number = {
+            "format": "1:1",
+            "value": 10,
+            "finding": "Sube a diez acuerdos nuevos",
+            "series": [5, 10],
+            "dates": ["ene", "feb"],
+        }
+        self.assertTrue(validate_visual_spec(repeated_number))
+
+    def test_prohibitions_v51_v52_v53_audit_detects_bounce_infinite_and_short_stillness(self) -> None:
+        from ombra.visual_cards import audit_visual_output
+
+        bad_svg = '<svg viewBox="0 0 1080 1080"><rect fill="#FFFFFF"/><linearGradient id="g"/></svg>'
+        bad_html = (
+            "<style>.x { animation: spin 3000ms cubic-bezier(0.34, 1.56, 0.64, 1) infinite; "
+            "box-shadow: 0 4px 20px red; }</style>"
+        )
+        rep = audit_visual_output(bad_svg, bad_html, {"duration_ms": 3000})
+        self.assertFalse(rep["ok"])
+        self.assertGreaterEqual(len(rep["violations"]), 4)
+
+    def test_zero_static_posts_studio_badges_and_linter_note(self) -> None:
+        from ombra.humanizer import evaluate_post
+        from ombra.ui_builders import build_studio_html
+
+        post_text = (
+            "Ayer revisé tres pilotos B2B que se frenaron en la segunda semana.\n\n"
+            "El fallo no era el modelo: nadie había separado interpretación de permisos reales.\n\n"
+            "¿Qué validación dura mantiene tu equipo siempre fuera del LLM?"
+        )
+        res_static = evaluate_post(post_text, has_motion_asset=False)
+        self.assertTrue(any("pieza animada" in n for n in res_static["notes"]))
+
+        cfg = json.loads(json.dumps(DEFAULT_CONFIG))
+        cfg["identity"]["full_name"] = "Elena Navarro"
+        studio = build_studio_html(
+            cfg,
+            {
+                "posts": [
+                    {
+                        "id": "P-ANIM",
+                        "title": "Con animación",
+                        "format": "visual_anim",
+                        "visual_html_path": "carruseles/demo-animado.html",
+                        "body": post_text,
+                    },
+                    {
+                        "id": "P-STATIC",
+                        "title": "Quieto",
+                        "format": "text",
+                        "body": post_text,
+                    },
+                ]
+            },
+        )
+        self.assertIn("Animación activa · Retención", studio)
+        self.assertIn("Exportar video 30fps", studio)
+        self.assertIn("Falta animación (post quieto)", studio)
 
 
 class TestRepoCleanRoomHygiene(unittest.TestCase):

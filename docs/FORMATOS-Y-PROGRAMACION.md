@@ -12,7 +12,7 @@ No todos los formatos sirven para lo mismo. Elige el formato según el resultado
 | --- | --- | --- | --- | --- |
 | **1. Solo Texto** | Alcance, debate, historias en 1.ª persona y criterio contrarian | Fold móvil `<=210` caracteres, `0` hashtags por defecto, `0` enlaces en el cuerpo | Cuando quieres abrir conversación, contar una decisión difícil o fijar postura técnica/comercial | `skills/ombra-post/SKILL.md` + `python run.py lint-post` |
 | **2. Imagen o Captura Real `4:5`** | Recibos visuales, credibilidad inmediata y prueba real | Vertical `1080x1350` (`4:5`), PNG/JPG limpio sin texto minúsculo | Fotos reales de trabajo, diagramas de arquitectura, capturas de métricas reales o comparativas antes/después | `image_path` en `colas/posts.json` + `python run.py build-ui` |
-| **3. Tarjetas Visuales de Datos Cero-Slop** | Datos verificables con alto gusto editorial y retención visual | SVG estático, pieza animada de `6,0 s @ 30 fps` y PDF vectorial 1.4 (`1:1`, `4:5`, `9:16`) con 12 validaciones | Series temporales reales, métricas clave, comparativas limpias e insertos de evidencia | `skills/ombra-visual/SKILL.md` + `python run.py build-visual` |
+| **3. Tarjetas Visuales Animadas (Cero Posts Quietos)** | Retención visual medida y datos verificables con estética editorial | 4 arquetipos (`line_finding`, `bar_mass`, `ring_gauge`, `step_sequence`), `4,2 s @ 30 fps`, exportación `.webm`/`.mp4` en 1 clic, SVG y PDF vectorial 1.4 (`1:1`, `4:5`, `9:16`) con 58 validaciones (`V01..V58`) | Obligatorio por defecto en cada post de `ombra-post` u `ombra-semana` (salvo video nativo corto) | `skills/ombra-visual/SKILL.md` + `python run.py build-visual` |
 | **4. Carrusel PDF `4:5`** | Máximo nivel de **guardados** y autoridad estructurada | PDF vertical `1080x1350` (`4:5`), de 4 a 10 láminas | Frameworks paso a paso, checklists accionables, auditorías visuales o desgloses técnicos | `skills/ombra-carrusel/SKILL.md` + `python run.py build-carousel` |
 | **5. Video Nativo Corto (`30-60 s`)** | Confianza rápida y demostración real de producto o proceso | Vertical `9:16` o `4:5`, `30-60 s`, subtítulos quemados, estructura `0-3s / 3-45s / 45-60s` | Demos de pantalla, explicaciones directas a cámara o recorridos rápidos de un sistema real | `skills/ombra-video/SKILL.md` + `python run.py lint-post` |
 
@@ -27,12 +27,12 @@ No todos los formatos sirven para lo mismo. Elige el formato según el resultado
 - Usa recibos visuales reales: un diagrama propio, una captura de terminal/dashboard sin datos sensibles, una foto real de tu equipo o un antes/después verificable.
 - **Previsualización en `Studio-Ombra.html`:** guarda tu imagen en `ombra-workspace/salidas/` (o una ruta local) y agrégala en la entrada del post dentro de `ombra-workspace/colas/posts.json` usando el campo `"image_path": "ruta/a/tu-imagen.png"`. Luego ejecuta `python run.py build-ui` para revisar cómo se ve el post completo junto con su imagen antes de publicarlo.
 
-#### 3. Tarjetas Visuales de Datos Cero-Slop (`build-visual`)
-- Ejecuta `python run.py build-visual <tarjetas.json>` (junto con `skills/ombra-visual/SKILL.md`) para compilar:
-  - **SVG vectoriales estáticos** por lámina.
-  - **Tarjetas de datos animadas de 6,0 s a 30 fps** (`{slug}-animado-6s.html`) con coreografía fija y conteo ease-out.
-  - **Carruseles PDF 1.4 vectoriales** en `1:1`, `4:5` o `9:16`.
-- **Paleta monocromática adaptativa por persona:** lee `visual.accent_hex` de `ombra-workspace/ombra.json` (personalizable con `python run.py learn --kind visual_hue --value "#HEX"`), verificando contraste WCAG `>= 4.5:1` y aplicando 12 compuertas duras anti-slop en tiempo de compilación.
+#### 3. Cero Posts Quietos: Tarjetas Visuales Animadas (`build-visual`)
+- **Regla de oro de Ombra:** ninguna publicación sale como muro estático sin movimiento. Cada post de `ombra-post` u `ombra-semana` se acompaña con uno de los **4 arquetipos de movimiento medido** (`line_finding`, `bar_mass`, `ring_gauge` o `step_sequence`) o con un video nativo corto (`ombra-video`).
+- Ejecuta `python run.py build-visual <tarjetas.json>` (documentación completa en `docs/visual/README.md`) para compilar:
+  - **Pieza animada de `4,2 s` a `30 fps`** (`{slug}-animado.html`) con un único movimiento `< 2,4 s`, `>= 1,5 s` de reposo final, cero rebote (`y <= 1`), cero bucles infinitos y botón de **exportación directa `.webm`/`.mp4` en 1 clic**.
+  - **SVG vectoriales estáticos** por lámina y **carruseles PDF 1.4 vectoriales** en `1:1`, `4:5` o `9:16`.
+- **Sistema visual de 3 partes:** fondo cálido Economist `#F7F5F0` (`ground_mode: "warm"`) o noche `#000910` (`ground_mode: "dark"`), un solo acento `#0062FD` (máximo 2 usos, personalizable con `python run.py learn --kind visual_hue --value "#HEX"`), y **58 validaciones deterministas (`V01..V58`)** en tiempo de compilación.
 
 #### 4. Carrusel PDF `4:5` (`1080x1350`)
 - Es el formato más fuerte para generar **guardados** y posicionarte como referencia consultable.
@@ -79,7 +79,7 @@ Si prefieres conectar tu cuenta mediante OAuth oficial (sin contraseñas ni cook
 - **5 LinkedIn Formats**:
   1. **Text-only**: reach, first-person stories, sharp POV (`<=210` char mobile fold, `0` hashtags by default, `0` links in body).
   2. **Real Image / Screenshot `4:5` (`1080x1350`)**: visual receipts, architecture diagrams, before/after proof; preview locally in `Studio-Ombra.html` via `image_path` in `colas/posts.json`.
-  3. **Zero-Slop Visual Data Cards (`python run.py build-visual <cards.json>`)**: static vector SVGs, 6.0s @ 30fps animated data cards, and vector PDF 1.4 carousels (`1:1`, `4:5`, `9:16`) with an adaptive per-person monochrome palette (`visual.accent_hex`, customizable via `python run.py learn --kind visual_hue --value "#HEX"` with WCAG `>= 4.5:1` verification) and 12 hard anti-slop build checks (`skills/ombra-visual/SKILL.md`).
+  3. **Zero Static Posts / Measured Motion Data Cards (`python run.py build-visual <cards.json>`)**: default companion for every `ombra-post` / `ombra-semana` draft (unless paired with a native short video). 4 motion archetypes (`line_finding`, `bar_mass`, `ring_gauge`, `step_sequence`), `4.2s @ 30fps`, single movement `< 2.4s`, `>= 1.5s` stillness (`reposo`), Economist warm ground `#F7F5F0` or night `#000910`, single accent `#0062FD` (max 2 uses), zero bounce (`y <= 1`), zero infinite loops, 1-click `.webm`/`.mp4` export, and **58 deterministic build validations (`V01..V58`)** (see `docs/visual/README.md`).
   4. **PDF Carousel `4:5` (`1080x1350`)**: highest save rate; step-by-step frameworks built via `python run.py build-carousel`.
   5. **Short Native Video (`30-60 s`) or Screen Demo**: fast trust and live proof; scripted via `skills/ombra-video/SKILL.md` (`0-3s / 3-45s / 45-60s`).
 - **Safe Scheduling (No scraping or session cookies: final click is yours)**:
