@@ -416,6 +416,12 @@ def _cmd_build_ui(args: argparse.Namespace) -> int:
     )
     proofs_text = paths.pruebas_file.read_text(encoding="utf-8") if paths.pruebas_file.exists() else ""
     roadmap_md = paths.roadmap_file.read_text(encoding="utf-8") if paths.roadmap_file.exists() else ""
+    metrics_file = paths.posts_queue_file.parent / "metricas.json"
+    metrics_data = (
+        json.loads(metrics_file.read_text(encoding="utf-8"))
+        if metrics_file.exists()
+        else None
+    )
 
     studio = build_studio_html(
         cfg,
@@ -423,6 +429,7 @@ def _cmd_build_ui(args: argparse.Namespace) -> int:
         proofs_text=proofs_text,
         comments_data=comments_data,
         roadmap_md=roadmap_md,
+        metrics_data=metrics_data,
     )
     cockpit = build_cockpit_html(cfg, comments_data)
     paths.studio_html_file.write_text(studio, encoding="utf-8")

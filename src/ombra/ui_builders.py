@@ -224,7 +224,16 @@ def _render_media_frame(
     accent_esc: str,
     idx: int,
 ) -> str:
-    """Render 4:5 media frame supporting image preview, animated HTML card, video, pair grid, selectable options, or typographic fallback."""
+    """Render 4:5 media frame prioritizing real .mp4 video, then animated HTML card, image preview, pair grid, selectable options, or typographic fallback."""
+    video_src = str(post.get("video_path") or "").strip()
+    if video_src and not video_src.lower().startswith(("javascript:", "data:", "vbscript:")):
+        safe_v = html.escape(video_src, quote=True)
+        return (
+            f'<div class="frame-45 has-media" style="border-color:#4ADE8066;">'
+            f'<video class="frame-video" controls autoplay loop muted playsinline preload="metadata" src="{safe_v}"></video>'
+            f"</div>"
+        )
+
     image_preview_override = str(post.get("image_path") or post.get("media_preview") or "").strip()
     visual_html_src = str(post.get("visual_html_path") or "").strip()
     if visual_html_src and not image_preview_override:
@@ -237,15 +246,6 @@ def _render_media_frame(
                 f'<iframe class="frame-iframe" src="{safe_iframe}" title="{title_esc}" loading="lazy"></iframe>'
                 f"</div>"
             )
-
-    video_src = str(post.get("video_path") or "").strip()
-    if video_src:
-        safe_v = html.escape(video_src, quote=True)
-        return (
-            f'<div class="frame-45 has-media" style="border-color:{accent_esc}44;">'
-            f'<video class="frame-video" controls preload="metadata" src="{safe_v}"></video>'
-            f"</div>"
-        )
 
     raw_items = post.get("media_items")
     if isinstance(raw_items, list):
@@ -320,7 +320,11 @@ def _prepare_comments_section(
     policy = config.get("policy", {})
     voices = config.get("voices", [])
     voice_map = {str(v.get("id")): v for v in voices if isinstance(v, dict)}
-    comments = comments_data.get("comments", []) if isinstance(comments_data, dict) else []
+    comments = (
+        (comments_data.get("comments") or comments_data.get("items") or [])
+        if isinstance(comments_data, dict)
+        else []
+    )
     valid_comments = [c for c in comments if isinstance(c, dict)]
 
     batch_items = []
@@ -329,7 +333,7 @@ def _prepare_comments_section(
         vtype = str(voice_map.get(vid, {}).get("type") or "personal")
         batch_items.append(
             {
-                "comment": str(c.get("text") or ""),
+                "comment": str(c.get("text") or c.get("comment") or ""),
                 "target_post": str(c.get("post_summary") or ""),
                 "voice_type": vtype,
                 "play": c.get("play"),
@@ -344,8 +348,12 @@ def _prepare_comments_section(
     q_ratio_pct = round(float(batch_report.get("question_ratio", 0.0)) * 100)
     max_q_pct = round(float(batch_report.get("max_question_ratio", 0.4)) * 100)
     batch_ok = bool(batch_report.get("ok"))
-    batch_badge_cls = "good" if batch_ok else "bad"
-    batch_badge_text = f"{'PASS' if batch_ok else 'BLOCK'} ? {q_ratio_pct}% (máx {max_q_pct}%)"
+    if not valid_comments:
+        batch_badge_cls = ""
+        batch_badge_text = "Sin ronda cargada"
+    else:
+        batch_badge_cls = "good" if batch_ok else "bad"
+        batch_badge_text = f"{'PASS' if batch_ok else 'BLOCK'} · Preguntas {q_ratio_pct}% (máx {max_q_pct}%)"
 
     voice_tabs = ['<button type="button" class="chip cmt-chip active" data-cmt-filter="all">Todas</button>']
     for v in voices:
@@ -501,12 +509,201 @@ def _lightbox_js() -> str:
   });"""
 
 
+def _render_growth_sections(metrics_data: dict[str, Any] | None) -> tuple[str, str]:
+    """Build (top_exec_banner_html, full_growth_dashboard_html) from colas/metricas.json."""
+    if not isinstance(metrics_data, dict) or not isinstance(metrics_data.get("summary"), dict):
+        return ("", "")
+
+    s = metrics_data["summary"]
+    period_lbl = html.escape(str(metrics_data.get("period_label") or "Últimos 90 días"))
+    plan_lbl = html.escape(str(metrics_data.get("plan_label") or "Plan de Crecimiento Sostenible"))
+
+    def _fmt_int(val: Any) -> str:
+        try:
+            return f"{int(val):,}".replace(",", ".")
+        except (TypeError, ValueError):
+            return html.escape(str(val or "0"))
+
+    followers = _fmt_int(s.get("followers", 0))
+    f_pct = _fmt_int(s.get("followers_growth_90d_pct", 0))
+    imps = _fmt_int(s.get("impressions_90d", 0))
+    i_pct = _fmt_int(s.get("impressions_growth_90d_pct", 0))
+    reached = _fmt_int(s.get("members_reached_90d", 0))
+    oon = _fmt_int(s.get("out_of_network_pct", 0))
+    apps7d = _fmt_int(s.get("all_appearances_7d", 0))
+    vw_sec = s.get("video_watch_avg_sec")
+    vd_sec = s.get("video_duration_sec")
+    video_stat_html = ""
+    if isinstance(vw_sec, (int, float)) and isinstance(vd_sec, (int, float)) and vd_sec > 0:
+        ret_pct = round((float(vw_sec) / float(vd_sec)) * 100)
+        video_stat_html = (
+            f'<div class="gstrip-item"><span class="gstrip-k">Retención Video MP4</span>'
+            f'<span class="gstrip-v" style="color:var(--green);">{int(vw_sec)} s / {int(vd_sec)} s ({ret_pct}%)</span></div>'
+        )
+
+    banner_html = f"""
+  <section class="growth-strip" id="growth-strip" aria-label="Resumen de crecimiento y rutina diaria">
+    <div class="gstrip-left">
+      <div class="gstrip-eyebrow">{period_lbl} · {plan_lbl}</div>
+      <div class="gstrip-metrics">
+        <div class="gstrip-item"><span class="gstrip-k">Seguidores</span><span class="gstrip-v">{followers} <small class="pos">+{f_pct}%</small></span></div>
+        <div class="gstrip-item"><span class="gstrip-k">Impresiones 90d</span><span class="gstrip-v">{imps} <small class="pos">+{i_pct}%</small></span></div>
+        <div class="gstrip-item"><span class="gstrip-k">Miembros</span><span class="gstrip-v">{reached} <small>{oon}% fuera de red</small></span></div>
+        <div class="gstrip-item"><span class="gstrip-k">Apariciones 7d</span><span class="gstrip-v" style="color:var(--violet);">{apps7d}</span></div>
+        {video_stat_html}
+      </div>
+      <div class="ignitor-bar" aria-label="Checklist diario de 30 minutos">
+        <span class="ignitor-lbl">HOY EN 30 MIN:</span>
+        <label class="ign-chk"><input type="checkbox" class="daily-chk" data-chk="cta"> 1er comentario CTA (min 1)</label>
+        <label class="ign-chk"><input type="checkbox" class="daily-chk" data-chk="round"> Ronda 5 comentarios</label>
+        <label class="ign-chk"><input type="checkbox" class="daily-chk" data-chk="reply"> Responder en &lt;15 min</label>
+      </div>
+    </div>
+    <button type="button" class="btn-teal jump-tab-btn" data-jump-tab="diagnostic">Ver Auditoría 90d y Plan de Enero →</button>
+  </section>"""
+
+    # 1. Goals Progress Grid
+    goals = metrics_data.get("goals") if isinstance(metrics_data.get("goals"), list) else []
+    goals_cards = []
+    for g in goals:
+        if not isinstance(g, dict):
+            continue
+        cur = float(g.get("current") or 0)
+        tgt = max(1.0, float(g.get("target") or 1))
+        pct = max(6, min(100, round((cur / tgt) * 100)))
+        g_lbl = html.escape(str(g.get("label") or ""))
+        g_tdisp = html.escape(str(g.get("target_display") or _fmt_int(tgt)))
+        g_note = html.escape(str(g.get("note") or ""))
+        goals_cards.append(
+            f'<div class="goal-card">'
+            f'<div class="goal-top"><span class="goal-lbl">{g_lbl}</span><span class="goal-pct">{pct}% del piso</span></div>'
+            f'<div class="goal-nums"><span class="goal-cur">{_fmt_int(cur)}</span><span class="goal-arrow">→</span><span class="goal-tgt">{g_tdisp}</span></div>'
+            f'<div class="goal-bar"><div class="goal-fill" style="width:{pct}%;"></div></div>'
+            f'<div class="goal-note">{g_note}</div>'
+            f"</div>"
+        )
+    goals_html = f'<div class="goals-grid">{"".join(goals_cards)}</div>' if goals_cards else ""
+
+    # 2. Top 5 Posts Visual Bars + Audience/Bottlenecks
+    entries = metrics_data.get("entries") if isinstance(metrics_data.get("entries"), list) else []
+    max_imp = max([int(e.get("impressions") or 1) for e in entries if isinstance(e, dict)] or [1])
+    bars_html_list = []
+    for e in entries[:6]:
+        if not isinstance(e, dict):
+            continue
+        imp = int(e.get("impressions") or 0)
+        w_pct = max(8, min(100, round((imp / max_imp) * 100)))
+        t_esc = html.escape(str(e.get("title") or ""))
+        d_esc = html.escape(str(e.get("date") or ""))
+        f_esc = html.escape(str(e.get("format") or ""))
+        reac = int(e.get("reactions") or 0)
+        cmts = int(e.get("comments") or 0)
+        bars_html_list.append(
+            f'<div class="top-row">'
+            f'<div class="top-meta"><strong>{t_esc}</strong><span>{d_esc} · {f_esc} · {reac} reacc · {cmts} coment</span></div>'
+            f'<div class="top-bar-wrap"><div class="top-bar" style="width:{w_pct}%;"></div><span class="top-val">{_fmt_int(imp)} imp</span></div>'
+            f"</div>"
+        )
+
+    aud_list = "".join(
+        f"<li>{html.escape(str(x))}</li>"
+        for x in (metrics_data.get("audience_highlights") or [])
+    )
+    bot_list = "".join(
+        f"<li>{html.escape(str(x))}</li>"
+        for x in (metrics_data.get("bottlenecks") or [])
+    )
+
+    # 3. Operating System (How January works day by day)
+    ops = metrics_data.get("operating_system") if isinstance(metrics_data.get("operating_system"), list) else []
+    ops_cards = "".join(
+        f'<div class="op-card">'
+        f'<div class="op-day">{html.escape(str(o.get("day") or ""))}</div>'
+        f'<div class="op-role">{html.escape(str(o.get("role") or ""))}</div>'
+        f'<div class="op-fmt">{html.escape(str(o.get("format") or ""))}</div>'
+        f"</div>"
+        for o in ops
+        if isinstance(o, dict)
+    )
+    ops_section = (
+        f'<div class="dash-panel" style="margin-top:18px;">'
+        f'<div class="brand">Sistema Operativo Sostenible · 30 min al día</div>'
+        f'<h3 class="dash-h">Cómo se ejecuta Enero sin quemarte ni canibalizar alcance</h3>'
+        f'<div class="ops-grid">{ops_cards}</div>'
+        f"</div>"
+        if ops_cards
+        else ""
+    )
+
+    # 4. 4-Week January Kanban Board
+    weeks = metrics_data.get("weeks") if isinstance(metrics_data.get("weeks"), list) else []
+    week_cols = []
+    for w in weeks:
+        if not isinstance(w, dict):
+            continue
+        w_items = []
+        for it in (w.get("items") or []):
+            if not isinstance(it, dict):
+                continue
+            st = str(it.get("state") or "")
+            st_cls = "good" if ("PUBLICADO" in st or "PROGRAMADO" in st) else ("warn" if "PULIR" in st else "plan")
+            w_items.append(
+                f'<div class="wk-item">'
+                f'<div class="wk-top"><span class="wk-when">{html.escape(str(it.get("when") or ""))}</span>'
+                f'<span class="wk-badge {st_cls}">{html.escape(st)}</span></div>'
+                f'<div class="wk-topic">{html.escape(str(it.get("topic") or ""))}</div>'
+                f"</div>"
+            )
+        week_cols.append(
+            f'<div class="wk-col">'
+            f'<div class="wk-head"><strong>{html.escape(str(w.get("title") or ""))}</strong>'
+            f'<span>{html.escape(str(w.get("focus") or ""))}</span></div>'
+            f'<div class="wk-list">{"".join(w_items)}</div>'
+            f"</div>"
+        )
+    weeks_section = (
+        f'<div class="dash-panel" style="margin-top:18px;">'
+        f'<div class="brand">Calendario Escalable · 4 Semanas</div>'
+        f'<h3 class="dash-h">Tablero de Producción de Enero 2027</h3>'
+        f'<div class="weeks-grid">{"".join(week_cols)}</div>'
+        f"</div>"
+        if week_cols
+        else ""
+    )
+
+    dash_html = f"""
+    <div class="dash-panel" style="margin-bottom:18px;">
+      <div class="brand">{period_lbl} → {plan_lbl}</div>
+      <h2 class="dash-title">Objetivos Medibles al 31 de Enero 2027</h2>
+      {goals_html}
+    </div>
+    <div class="dash-two-col">
+      <div class="dash-panel">
+        <div class="brand">Evidencia de 90 días</div>
+        <h3 class="dash-h">Top Posts por Impresiones Reales</h3>
+        <div class="top-bars">{"".join(bars_html_list)}</div>
+      </div>
+      <div class="dash-panel">
+        <div class="brand">Radiografía de Audiencia y Frenos</div>
+        <h3 class="dash-h">Quién te lee hoy (547 seguidores)</h3>
+        <ul class="dash-list">{aud_list}</ul>
+        <h3 class="dash-h" style="margin-top:16px;color:var(--amber);">3 Cuellos de Botella a Corregir en Enero</h3>
+        <ul class="dash-list">{bot_list}</ul>
+      </div>
+    </div>
+    {ops_section}
+    {weeks_section}
+    """
+    return (banner_html, dash_html)
+
+
 def build_studio_html(
     config: dict[str, Any],
     posts_data: dict[str, Any],
     proofs_text: str = "",
     comments_data: dict[str, Any] | None = None,
     roadmap_md: str = "",
+    metrics_data: dict[str, Any] | None = None,
 ) -> str:
     """Build Unified 3-Tab Studio-Ombra.html with Feed Mockup, Comment Cockpit, and Diagnostic Roadmap."""
     identity = config.get("identity", {})
@@ -601,14 +798,30 @@ def build_studio_html(
             else ""
         )
 
+        video_file_src = str(post.get("video_path") or "").strip()
         visual_html_src = str(post.get("visual_html_path") or "").strip()
         has_motion = bool(
-            visual_html_src
-            or post.get("video_path")
+            video_file_src
+            or visual_html_src
             or str(post.get("format", "")).lower() in ("visual_anim", "video_short", "video")
         )
-        if has_motion:
-            motion_pill = '<span class="pill" style="border-color:#4ADE8066;color:#4ADE80;">Animación activa · Retención</span>'
+        if video_file_src and not video_file_src.lower().startswith(("javascript:", "data:", "vbscript:")):
+            safe_mp4_href = html.escape(video_file_src, quote=True)
+            motion_pill = (
+                f'<span class="pill" style="border-color:#4ADE8088;background:#4ADE8018;color:#4ADE80;font-weight:600;">'
+                f"✓ VIDEO MP4 REAL · 30 FPS</span>"
+                f' <a class="btn-link" href="{safe_mp4_href}" download style="padding:4px 10px;font-size:11px;border-color:#4ADE8066;color:#4ADE80;">'
+                f"⬇ Descargar .mp4</a>"
+            )
+            if visual_html_src and not visual_html_src.lower().startswith(("javascript:", "data:", "vbscript:")):
+                safe_v_href = html.escape(visual_html_src, quote=True)
+                motion_pill += (
+                    f' <a class="btn-link" href="{safe_v_href}" target="_blank" '
+                    f'rel="noopener noreferrer" style="padding:4px 10px;font-size:11px;">'
+                    f"Lienzo editable ↗</a>"
+                )
+        elif has_motion:
+            motion_pill = '<span class="pill" style="border-color:#4ADE8066;color:#4ADE80;">Animación activa · Retención (HTML)</span>'
             if visual_html_src and not visual_html_src.lower().startswith(("javascript:", "data:", "vbscript:")):
                 safe_v_href = html.escape(visual_html_src, quote=True)
                 motion_pill += (
@@ -678,7 +891,7 @@ def build_studio_html(
       <span class="pill">{fmt_label}</span>
       {motion_pill}
       {scheduled_pill}
-      <span class="pill status-{html.escape(status, quote=True)}">{html.escape(status.upper())}</span>
+      <span class="pill status-{html.escape(status, quote=True)}">{html.escape({"published":"PUBLICADO","approved":"APROBADO","draft":"BORRADOR"}.get(status, status.upper()))}</span>
     </div>
     <div class="score-wrap">
       <div class="score-badge {score_cls}">Fidelidad {score}/100 · {verdict}</div>
@@ -717,7 +930,8 @@ def build_studio_html(
           <span class="pill dirty-pill" id="dirty-{idx}" hidden>Borrador editado · sin volver a medir</span>
         </div>
         <div class="action-group">
-          <label class="pick-label"><input type="checkbox" class="week-pick" data-post-id="{pid_attr}"> Elegido para esta semana</label>
+          <label class="pick-label"><input type="checkbox" class="week-pick" data-post-id="{pid_attr}"> Elegido ({posts_per_week}/sem)</label>
+          <button type="button" class="btn-mini reset-btn" data-reset-target="post-{idx}" data-card="{idx}">Restaurar</button>
           <button type="button" class="btn-primary copy-btn" data-copy-target="post-{idx}" aria-live="polite">Copiar post</button>
         </div>
       </div>
@@ -734,11 +948,23 @@ def build_studio_html(
         else "<li>Sin correcciones críticas registradas todavía. Ejecuta <code>ombra score-profile</code> o <code>ombra sync-composio</code>.</li>"
     )
     roadmap_html = _render_markdown_html(roadmap_md)
+    growth_banner_html, growth_dash_html = _render_growth_sections(metrics_data)
     lightbox_css, lightbox_markup = _lightbox_html_and_css()
 
+    obj_labels = {
+        "autoridad_tecnica": "Autoridad técnica",
+        "clientes_b2b": "Clientes B2B",
+        "empleo_remoto": "Empleo remoto",
+        "capital_y_alianzas": "Capital y alianzas",
+    }
+    status_labels = {
+        "published": "PUBLICADO",
+        "approved": "APROBADO",
+        "draft": "BORRADOR",
+    }
     safe_name = html.escape(full_name)
     safe_role = html.escape(role)
-    safe_obj = html.escape(obj_key)
+    safe_obj = html.escape(obj_labels.get(obj_key, obj_key))
     safe_speed = html.escape(speed_label)
     safe_store_key = _safe_js_json(store_key)
 
@@ -769,16 +995,18 @@ def build_studio_html(
   .hbadge.violet {{ border-color:#A78BFA55; color:var(--violet); }}
   .hbadge.good {{ color:var(--green); border-color:#4ADE8055; background:#4ADE8015; }}
   .hbadge.bad {{ color:var(--red); border-color:#F8717155; background:#F8717115; }}
-  .kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin:20px 0 18px; }}
-  .kpi {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 16px; }}
-  .kpi-label {{ font-size:11.5px; color:var(--muted); margin-bottom:6px; }}
-  .kpi-value {{ font-family:var(--font-mono); font-size:24px; font-weight:600; }}
-  .tabs {{ display:flex; gap:8px; flex-wrap:wrap; border-bottom:1px solid var(--border); margin-bottom:18px; padding-bottom:12px; }}
-  .tab-btn {{ background:var(--card); color:var(--muted); border:1px solid var(--border); border-radius:10px; padding:10px 16px; font-size:13.5px; font-weight:600; cursor:pointer; font-family:inherit; }}
+  .kpis {{ display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin:14px 0 12px; }}
+  @media (max-width:1020px) {{ .kpis {{ grid-template-columns:repeat(3,1fr); }} }}
+  @media (max-width:600px) {{ .kpis {{ grid-template-columns:repeat(2,1fr); }} }}
+  .kpi {{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:11px 13px; }}
+  .kpi-label {{ font-size:11px; color:var(--muted); margin-bottom:4px; }}
+  .kpi-value {{ font-family:var(--font-mono); font-size:20px; font-weight:600; }}
+  .tabs {{ display:flex; gap:8px; flex-wrap:wrap; border-bottom:1px solid var(--border); margin-bottom:14px; padding-bottom:10px; }}
+  .tab-btn {{ background:var(--card); color:var(--muted); border:1px solid var(--border); border-radius:10px; padding:9px 15px; font-size:13.5px; font-weight:600; cursor:pointer; font-family:inherit; }}
   .tab-btn.active {{ background:#A78BFA22; color:var(--ink); border-color:var(--violet); }}
   .tab-panel {{ display:none; }}
   .tab-panel.active {{ display:block; }}
-  .filters-sticky {{ position:sticky; top:0; z-index:40; background:rgba(11,13,17,0.94); backdrop-filter:blur(8px); padding:12px 0; margin-bottom:16px; border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:10px; }}
+  .filters-sticky {{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 14px; margin-bottom:16px; display:flex; flex-direction:column; gap:8px; }}
   .filters-row {{ display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; }}
   .filter-group {{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }}
   .filter-label {{ font-family:var(--font-mono); font-size:11px; color:var(--muted); margin-right:4px; text-transform:uppercase; }}
@@ -808,7 +1036,7 @@ def build_studio_html(
   .card-sub {{ font-family:var(--font-mono); font-size:12px; color:var(--muted); margin-bottom:16px; }}
   .card-grid {{ display:grid; grid-template-columns:360px 1fr; gap:22px; align-items:start; }}
   @media (max-width:920px) {{ .card-grid {{ grid-template-columns:1fr; }} }}
-  .li-mockup {{ background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; }}
+  .li-mockup {{ background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; max-width:420px; width:100%; margin:0 auto; }}
   .li-head {{ display:flex; gap:10px; padding:12px 14px 8px; align-items:center; }}
   .li-avatar {{ width:40px; height:40px; border-radius:50%; border:1.5px solid var(--violet); background:#181D29; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-weight:600; font-size:13px; flex-shrink:0; }}
   .li-meta {{ min-width:0; }}
@@ -881,6 +1109,65 @@ def build_studio_html(
   .ombra-foot {{ margin-top:40px; padding-top:18px; border-top:1px solid var(--border); text-align:center; font-family:var(--font-mono); font-size:12px; color:var(--muted); }}
   .ombra-foot a {{ color:var(--violet); text-decoration:none; }}
   .ombra-foot a:hover {{ text-decoration:underline; }}
+  .growth-strip {{ background:linear-gradient(135deg,#131926,#101B20); border:1px solid #2DD4BF44; border-radius:16px; padding:16px 20px; margin:0 0 20px; display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; }}
+  .gstrip-eyebrow {{ font-family:var(--font-mono); font-size:11px; color:var(--teal); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px; }}
+  .gstrip-metrics {{ display:flex; gap:22px; flex-wrap:wrap; align-items:baseline; }}
+  .gstrip-item {{ display:flex; flex-direction:column; gap:2px; }}
+  .gstrip-k {{ font-size:11.5px; color:var(--muted); }}
+  .gstrip-v {{ font-family:var(--font-mono); font-size:19px; font-weight:700; color:var(--ink); }}
+  .gstrip-v small {{ font-size:11.5px; font-weight:500; color:var(--muted); margin-left:4px; }}
+  .gstrip-v small.pos {{ color:var(--green); }}
+  .dash-panel {{ background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; }}
+  .dash-title {{ font-family:var(--font-serif); font-size:30px; font-weight:400; margin:6px 0 16px; }}
+  .dash-h {{ font-family:var(--font-serif); font-size:23px; font-weight:400; margin:4px 0 14px; color:var(--ink); }}
+  .goals-grid {{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }}
+  @media (max-width:1050px) {{ .goals-grid {{ grid-template-columns:repeat(2,1fr); }} }}
+  @media (max-width:600px) {{ .goals-grid {{ grid-template-columns:1fr; }} }}
+  .ignitor-bar {{ display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-top:10px; padding-top:10px; border-top:1px solid #232A38; font-size:12.5px; }}
+  .ignitor-lbl {{ font-family:var(--font-mono); font-size:11px; color:var(--amber); font-weight:700; }}
+  .ign-chk {{ display:flex; align-items:center; gap:6px; color:var(--ink); cursor:pointer; }}
+  .roadmap-details {{ margin-top:18px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px 18px; }}
+  .roadmap-details summary {{ cursor:pointer; font-family:var(--font-mono); font-size:13px; color:var(--teal); font-weight:600; list-style:none; }}
+  .roadmap-details[open] summary {{ margin-bottom:16px; }}
+  .goal-card {{ background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:16px; }}
+  .goal-top {{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:8px; }}
+  .goal-pct {{ font-family:var(--font-mono); color:var(--teal); font-weight:600; }}
+  .goal-nums {{ display:flex; align-items:baseline; gap:8px; font-family:var(--font-mono); margin-bottom:10px; }}
+  .goal-cur {{ font-size:24px; font-weight:700; color:var(--ink); }}
+  .goal-arrow {{ color:var(--muted); }}
+  .goal-tgt {{ font-size:17px; font-weight:600; color:var(--violet); }}
+  .goal-bar {{ height:7px; background:#1A202E; border-radius:999px; overflow:hidden; margin-bottom:8px; }}
+  .goal-fill {{ height:100%; background:linear-gradient(90deg,var(--violet),var(--teal)); border-radius:999px; }}
+  .goal-note {{ font-size:12px; color:var(--muted); }}
+  .dash-two-col {{ display:grid; grid-template-columns:1.15fr 1fr; gap:18px; }}
+  @media (max-width:920px) {{ .dash-two-col {{ grid-template-columns:1fr; }} }}
+  .top-bars {{ display:flex; flex-direction:column; gap:12px; }}
+  .top-row {{ display:flex; flex-direction:column; gap:5px; }}
+  .top-meta {{ display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:13px; }}
+  .top-meta span {{ font-family:var(--font-mono); font-size:11.5px; color:var(--muted); }}
+  .top-bar-wrap {{ display:flex; align-items:center; gap:10px; }}
+  .top-bar {{ height:10px; background:linear-gradient(90deg,#7C3AED,#2DD4BF); border-radius:999px; }}
+  .top-val {{ font-family:var(--font-mono); font-size:12px; color:var(--teal); white-space:nowrap; }}
+  .dash-list {{ margin:0; padding-left:18px; font-size:13.5px; line-height:1.6; color:var(--ink); }}
+  .ops-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }}
+  .op-card {{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; }}
+  .op-day {{ font-family:var(--font-mono); font-size:12px; color:var(--teal); font-weight:700; margin-bottom:6px; }}
+  .op-role {{ font-size:13.5px; font-weight:600; color:var(--ink); margin-bottom:6px; }}
+  .op-fmt {{ font-family:var(--font-mono); font-size:11.5px; color:var(--violet); }}
+  .weeks-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:14px; }}
+  .wk-col {{ background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:15px; display:flex; flex-direction:column; gap:10px; }}
+  .wk-head {{ display:flex; flex-direction:column; gap:2px; padding-bottom:10px; border-bottom:1px solid var(--border); }}
+  .wk-head strong {{ font-size:14.5px; color:var(--ink); }}
+  .wk-head span {{ font-size:12px; color:var(--teal); }}
+  .wk-list {{ display:flex; flex-direction:column; gap:9px; }}
+  .wk-item {{ background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }}
+  .wk-top {{ display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px; }}
+  .wk-when {{ font-family:var(--font-mono); font-size:11px; color:var(--muted); }}
+  .wk-badge {{ font-family:var(--font-mono); font-size:10px; padding:2px 7px; border-radius:999px; font-weight:600; }}
+  .wk-badge.good {{ background:#4ADE801F; color:var(--green); border:1px solid #4ADE8055; }}
+  .wk-badge.warn {{ background:#FBBF241F; color:var(--amber); border:1px solid #FBBF2455; }}
+  .wk-badge.plan {{ background:#A78BFA1A; color:var(--violet); border:1px solid #A78BFA44; }}
+  .wk-topic {{ font-size:13px; color:var(--ink); line-height:1.4; }}
   {lightbox_css}
 </style>
 </head>
@@ -888,7 +1175,7 @@ def build_studio_html(
 <div class="wrap">
   <header>
     <div>
-      <div class="brand">linkedin-ombra · Studio Unificado v0.4</div>
+      <div class="brand">linkedin-ombra · Studio Unificado v0.8 (Helen UI + Marco 3D)</div>
       <h1>{safe_name}</h1>
       <p class="subtitle">{safe_role}</p>
     </div>
@@ -906,11 +1193,12 @@ def build_studio_html(
     <div class="kpi"><div class="kpi-label">Ronda comentarios</div><div class="kpi-value" id="kpi-comments">{total_comments}</div></div>
     <div class="kpi"><div class="kpi-label">{baseline_kpi_label}</div><div class="kpi-value" style="color:var(--amber);">{baseline_display}</div></div>
   </section>
+  {growth_banner_html}
 
   <nav class="tabs" role="tablist" aria-label="Secciones del Studio">
-    <button type="button" id="tabbtn-posts" class="tab-btn active" data-tab="posts" role="tab" aria-selected="true" aria-controls="tab-posts" tabindex="0">Posts &amp; Calendario</button>
+    <button type="button" id="tabbtn-posts" class="tab-btn active" data-tab="posts" role="tab" aria-selected="true" aria-controls="tab-posts" tabindex="0">Posts &amp; Calendario · Videos MP4</button>
     <button type="button" id="tabbtn-cockpit" class="tab-btn" data-tab="cockpit" role="tab" aria-selected="false" aria-controls="tab-cockpit" tabindex="-1">Comment Cockpit</button>
-    <button type="button" id="tabbtn-diagnostic" class="tab-btn" data-tab="diagnostic" role="tab" aria-selected="false" aria-controls="tab-diagnostic" tabindex="-1">Diagnóstico &amp; Ruta 30/60/90</button>
+    <button type="button" id="tabbtn-diagnostic" class="tab-btn" data-tab="diagnostic" role="tab" aria-selected="false" aria-controls="tab-diagnostic" tabindex="-1">Diagnóstico &amp; Ruta 30/60/90 · Métricas &amp; Plan Enero</button>
   </nav>
 
   <section id="tab-posts" class="tab-panel active" role="tabpanel" aria-labelledby="tabbtn-posts" tabindex="0">
@@ -922,7 +1210,8 @@ def build_studio_html(
         </div>
         <div class="filter-group">
           <input type="search" id="post-search" class="search-input" placeholder="Buscar..." aria-label="Buscar posts">
-          <span class="hbadge teal" id="week-counter" aria-live="polite">0 / {posts_per_week}</span>
+          <span class="hbadge teal" id="week-counter" title="Posts elegidos para esta semana" aria-live="polite">0 / {posts_per_week}</span>
+          <button type="button" class="btn-mini" id="export-posts-json" title="Descarga posts.json con tus ediciones de texto">⬇ Descargar posts.json</button>
         </div>
       </div>
       <div class="filters-row">
@@ -966,7 +1255,9 @@ def build_studio_html(
   </section>
 
   <section id="tab-diagnostic" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-diagnostic" tabindex="0">
-    <div class="diag-grid">
+    {growth_dash_html}
+    {"<details class='roadmap-details'><summary>Ver documento fuente ROADMAP.md y diagnóstico OAuth completo ▾</summary>" if growth_dash_html else ""}
+    <div class="diag-grid" style="margin-top:12px;">
       <div class="diag-card">
         <div class="brand">Diagnóstico base</div>
         <div class="diag-score">{baseline_display}</div>
@@ -978,6 +1269,7 @@ def build_studio_html(
         {roadmap_html}
       </div>
     </div>
+    {"</details>" if growth_dash_html else ""}
   </section>
 
   <footer class="ombra-foot">Generado con <strong>linkedin-ombra</strong> · Licencia MIT · <a href="https://soyandresvalero.com" target="_blank" rel="noopener">soyandresvalero.com</a></footer>
@@ -1022,6 +1314,8 @@ def build_studio_html(
       if (isAct && moveFocus) b.focus();
     }});
     tabPanels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + valid));
+    const gstrip = document.getElementById('growth-strip');
+    if (gstrip) gstrip.style.display = (valid === 'diagnostic') ? 'none' : '';
     state.activeTab = valid;
     saveState(state);
   }}
@@ -1039,7 +1333,14 @@ def build_studio_html(
       }}
     }});
   }});
-  activateTab(state.activeTab || 'posts', false);
+  const urlTab = new URLSearchParams(window.location.search).get('tab') || (window.location.hash || '').replace('#', '');
+  activateTab(urlTab || state.activeTab || 'posts', false);
+  document.querySelectorAll('.jump-tab-btn').forEach(btn => {{
+    btn.addEventListener('click', () => {{
+      activateTab(btn.dataset.jumpTab, true);
+      window.scrollTo({{ top: 0, behavior: 'smooth' }});
+    }});
+  }});
 
   // Post filters
   let activeVoice = 'all';
@@ -1210,6 +1511,55 @@ def build_studio_html(
     }});
   }});
 
+  // Daily 30-min Ignitor checklist persisted in localStorage
+  state.dailyIgnitor = state.dailyIgnitor || {{}};
+  document.querySelectorAll('.daily-chk').forEach(cb => {{
+    const k = cb.dataset.chk;
+    if (k && state.dailyIgnitor[k]) cb.checked = true;
+    cb.addEventListener('change', () => {{
+      if (k) {{ state.dailyIgnitor[k] = cb.checked; saveState(state); }}
+    }});
+  }});
+
+  // Restore original post copy button
+  document.querySelectorAll('.reset-btn').forEach(btn => {{
+    btn.addEventListener('click', () => {{
+      const ta = document.getElementById(btn.dataset.resetTarget);
+      if (!ta) return;
+      ta.value = ta.dataset.original || '';
+      ta.dispatchEvent(new Event('input'));
+    }});
+  }});
+
+  // Export edited posts.json so browser edits can be saved to disk cleanly
+  const expBtn = document.getElementById('export-posts-json');
+  if (expBtn) {{
+    expBtn.addEventListener('click', () => {{
+      const exported = Array.from(document.querySelectorAll('#tab-posts .card')).map(card => {{
+        const pid = card.dataset.postId || '';
+        const ta = card.querySelector('.post-input');
+        const cta = card.querySelector('.cta-input');
+        const titleEl = card.querySelector('.card-title');
+        return {{
+          id: pid,
+          title: titleEl ? titleEl.textContent : '',
+          voice: card.dataset.voice || 'personal',
+          status: card.dataset.status || 'draft',
+          format: card.dataset.format || 'texto',
+          body: ta ? ta.value : '',
+          first_comment_cta: cta ? cta.value : '',
+        }};
+      }});
+      const blob = new Blob([JSON.stringify({{ schema_version: '1.0.0', posts: exported }}, null, 2)], {{ type: 'application/json' }});
+      const url = URL.createObjectURL(blob);
+      const dl = document.createElement('a');
+      dl.href = url;
+      dl.download = 'posts-editados.json';
+      dl.dispatchEvent(new MouseEvent('click'));
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    }});
+  }}
+
   // 1-click copy buttons with polite live announcement
   const liveStatus = document.getElementById('copy-live-status');
   document.querySelectorAll('.copy-btn').forEach(btn => {{
@@ -1305,6 +1655,65 @@ def build_cockpit_html(
   .ombra-foot {{ margin-top:40px; padding-top:18px; border-top:1px solid var(--border); text-align:center; font-family:var(--font-mono); font-size:12px; color:var(--muted); }}
   .ombra-foot a {{ color:var(--teal); text-decoration:none; }}
   .ombra-foot a:hover {{ text-decoration:underline; }}
+  .growth-strip {{ background:linear-gradient(135deg,#131926,#101B20); border:1px solid #2DD4BF44; border-radius:16px; padding:16px 20px; margin:0 0 20px; display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; }}
+  .gstrip-eyebrow {{ font-family:var(--font-mono); font-size:11px; color:var(--teal); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px; }}
+  .gstrip-metrics {{ display:flex; gap:22px; flex-wrap:wrap; align-items:baseline; }}
+  .gstrip-item {{ display:flex; flex-direction:column; gap:2px; }}
+  .gstrip-k {{ font-size:11.5px; color:var(--muted); }}
+  .gstrip-v {{ font-family:var(--font-mono); font-size:19px; font-weight:700; color:var(--ink); }}
+  .gstrip-v small {{ font-size:11.5px; font-weight:500; color:var(--muted); margin-left:4px; }}
+  .gstrip-v small.pos {{ color:var(--green); }}
+  .dash-panel {{ background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; }}
+  .dash-title {{ font-family:var(--font-serif); font-size:30px; font-weight:400; margin:6px 0 16px; }}
+  .dash-h {{ font-family:var(--font-serif); font-size:23px; font-weight:400; margin:4px 0 14px; color:var(--ink); }}
+  .goals-grid {{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }}
+  @media (max-width:1050px) {{ .goals-grid {{ grid-template-columns:repeat(2,1fr); }} }}
+  @media (max-width:600px) {{ .goals-grid {{ grid-template-columns:1fr; }} }}
+  .ignitor-bar {{ display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-top:10px; padding-top:10px; border-top:1px solid #232A38; font-size:12.5px; }}
+  .ignitor-lbl {{ font-family:var(--font-mono); font-size:11px; color:var(--amber); font-weight:700; }}
+  .ign-chk {{ display:flex; align-items:center; gap:6px; color:var(--ink); cursor:pointer; }}
+  .roadmap-details {{ margin-top:18px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px 18px; }}
+  .roadmap-details summary {{ cursor:pointer; font-family:var(--font-mono); font-size:13px; color:var(--teal); font-weight:600; list-style:none; }}
+  .roadmap-details[open] summary {{ margin-bottom:16px; }}
+  .goal-card {{ background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:16px; }}
+  .goal-top {{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:8px; }}
+  .goal-pct {{ font-family:var(--font-mono); color:var(--teal); font-weight:600; }}
+  .goal-nums {{ display:flex; align-items:baseline; gap:8px; font-family:var(--font-mono); margin-bottom:10px; }}
+  .goal-cur {{ font-size:24px; font-weight:700; color:var(--ink); }}
+  .goal-arrow {{ color:var(--muted); }}
+  .goal-tgt {{ font-size:17px; font-weight:600; color:var(--violet); }}
+  .goal-bar {{ height:7px; background:#1A202E; border-radius:999px; overflow:hidden; margin-bottom:8px; }}
+  .goal-fill {{ height:100%; background:linear-gradient(90deg,var(--violet),var(--teal)); border-radius:999px; }}
+  .goal-note {{ font-size:12px; color:var(--muted); }}
+  .dash-two-col {{ display:grid; grid-template-columns:1.15fr 1fr; gap:18px; }}
+  @media (max-width:920px) {{ .dash-two-col {{ grid-template-columns:1fr; }} }}
+  .top-bars {{ display:flex; flex-direction:column; gap:12px; }}
+  .top-row {{ display:flex; flex-direction:column; gap:5px; }}
+  .top-meta {{ display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:13px; }}
+  .top-meta span {{ font-family:var(--font-mono); font-size:11.5px; color:var(--muted); }}
+  .top-bar-wrap {{ display:flex; align-items:center; gap:10px; }}
+  .top-bar {{ height:10px; background:linear-gradient(90deg,#7C3AED,#2DD4BF); border-radius:999px; }}
+  .top-val {{ font-family:var(--font-mono); font-size:12px; color:var(--teal); white-space:nowrap; }}
+  .dash-list {{ margin:0; padding-left:18px; font-size:13.5px; line-height:1.6; color:var(--ink); }}
+  .ops-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }}
+  .op-card {{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; }}
+  .op-day {{ font-family:var(--font-mono); font-size:12px; color:var(--teal); font-weight:700; margin-bottom:6px; }}
+  .op-role {{ font-size:13.5px; font-weight:600; color:var(--ink); margin-bottom:6px; }}
+  .op-fmt {{ font-family:var(--font-mono); font-size:11.5px; color:var(--violet); }}
+  .weeks-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:14px; }}
+  .wk-col {{ background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:15px; display:flex; flex-direction:column; gap:10px; }}
+  .wk-head {{ display:flex; flex-direction:column; gap:2px; padding-bottom:10px; border-bottom:1px solid var(--border); }}
+  .wk-head strong {{ font-size:14.5px; color:var(--ink); }}
+  .wk-head span {{ font-size:12px; color:var(--teal); }}
+  .wk-list {{ display:flex; flex-direction:column; gap:9px; }}
+  .wk-item {{ background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }}
+  .wk-top {{ display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px; }}
+  .wk-when {{ font-family:var(--font-mono); font-size:11px; color:var(--muted); }}
+  .wk-badge {{ font-family:var(--font-mono); font-size:10px; padding:2px 7px; border-radius:999px; font-weight:600; }}
+  .wk-badge.good {{ background:#4ADE801F; color:var(--green); border:1px solid #4ADE8055; }}
+  .wk-badge.warn {{ background:#FBBF241F; color:var(--amber); border:1px solid #FBBF2455; }}
+  .wk-badge.plan {{ background:#A78BFA1A; color:var(--violet); border:1px solid #A78BFA44; }}
+  .wk-topic {{ font-size:13px; color:var(--ink); line-height:1.4; }}
   {lightbox_css}
 </style>
 </head>
