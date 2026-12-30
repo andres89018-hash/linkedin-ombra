@@ -104,6 +104,26 @@ PRESET_THEMES: dict[str, dict[str, str]] = {
         "artRowBg": "rgba(255,255,255,0.03)",
         "artRowActive": "rgba(217,119,6,0.18)",
     },
+    "linkedin_gold": {
+        "bg": "#050B14",
+        "auroraA": "rgba(10, 102, 194, 0.34)",
+        "auroraB": "rgba(231, 163, 62, 0.17)",
+        "auroraC": "rgba(55, 143, 233, 0.14)",
+        "accent": "#E7A33E",
+        "accentStrong": "#0A66C2",
+        "accentMid": "#378FE9",
+        "accentSoft": "#F8C77E",
+        "cardFill": "rgba(8, 18, 32, 0.82)",
+        "cardActive": "rgba(12, 30, 54, 0.90)",
+        "cardBorder": "rgba(55, 143, 233, 0.34)",
+        "pillBg": "rgba(231, 163, 62, 0.16)",
+        "quoteA": "#0A66C2",
+        "quoteB": "#1B4F8A",
+        "quoteTextAccent": "#F8C77E",
+        "artBg": "#071324",
+        "artRowBg": "rgba(255,255,255,0.03)",
+        "artRowActive": "rgba(10,102,194,0.22)",
+    },
 }
 
 VALID_LAYOUTS = {"artifact_kpis", "three_cards"}
