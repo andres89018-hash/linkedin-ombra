@@ -224,12 +224,14 @@ def _render_media_frame(
     accent_esc: str,
     idx: int,
 ) -> str:
-    """Render 4:5 media frame supporting animated HTML card, video, pair grid, selectable options, image, or typographic fallback."""
+    """Render 4:5 media frame supporting image preview, animated HTML card, video, pair grid, selectable options, or typographic fallback."""
+    image_preview_override = str(post.get("image_path") or post.get("media_preview") or "").strip()
     visual_html_src = str(post.get("visual_html_path") or "").strip()
-    if visual_html_src:
+    if visual_html_src and not image_preview_override:
         lower_src = visual_html_src.lower()
         if not lower_src.startswith(("javascript:", "data:", "vbscript:")):
-            safe_iframe = html.escape(visual_html_src, quote=True)
+            embed_src = f"{visual_html_src}&embed=1" if "?" in visual_html_src else f"{visual_html_src}?embed=1"
+            safe_iframe = html.escape(embed_src, quote=True)
             return (
                 f'<div class="frame-45 has-media" style="border-color:{accent_esc}44;">'
                 f'<iframe class="frame-iframe" src="{safe_iframe}" title="{title_esc}" loading="lazy"></iframe>'

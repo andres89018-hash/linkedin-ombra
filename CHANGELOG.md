@@ -2,6 +2,20 @@
 
 Todos los cambios relevantes de `linkedin-ombra` se documentan en este archivo siguiendo el formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.8.0] - 2026-12-30
+
+### Añadido
+- **Motor Living Editorial Motion (`editorial_motion.py` y `python run.py build-editorial`):** generador determinista 100% offline (Python puro, 0 dependencias) de pósters editoriales animados `1080x1350` (`4:5`, `30 fps`, loop continuo de `7,0 s`) con:
+  - Cortinas de aurora volumétrica, retícula arquitectónica (`36 px`), viñeta oscura y partículas bokeh en profundidad.
+  - Tarjetas de cristal esmerilado con borde especular de `1 px`, haz de luz diagonal periódico y foco de proximidad secuencial (`01 → 02 → 03`).
+  - 5 efectos geométricos vivos seleccionables (`radar_mesh`, `orbital_arcs`, `concentric_waves`, `proximity_grid`, `chrono_ring`) y 2 layouts editoriales (`artifact_kpis` y `three_cards`).
+  - Paletas predefinidas (`violet`, `teal`, `cobalt`, `amber`) + adaptación automática desde el color de marca (`accent_hex`) del usuario.
+  - Compuerta dura que impide compilar placeholders o textos de depuración (`[FALTA_EVIDENCIA]`, `TODO`, `TBD`, `LOREM IPSUM`) dentro de visuales de producción.
+  - Reproductor autónomo con `Replay`, `Loop ON/OFF`, exportador de video LinkedIn `.webm` a `30 fps` (`captureStream(30)` + `MediaRecorder`) y descarga directa en PNG `1080x1350`.
+
+### Mejorado
+- **Vista en movimiento en vivo dentro de `Studio-Ombra.html` (`ui_builders.py`):** las piezas animadas ahora cargan en modo `?embed=1` borde a borde dentro del marco `4:5` (sin scrollbars ni controles recortados), manteniendo el botón externo para abrir el reproductor y exportar video a 30 fps.
+
 ## [0.7.0] - 2026-12-29
 
 ### Añadido

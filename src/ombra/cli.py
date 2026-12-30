@@ -22,6 +22,7 @@ from .carousel_pdf import build_carousel
 from .comment_engine import lint_comment_batch
 from .composio_adapter import fetch_linkedin_baseline
 from .config import deep_merge, load_config, resolve_paths, save_config
+from .editorial_motion import build_editorial_motion
 from .evolve import VALID_LEARNING_KINDS, analyze_evolution, record_learning
 from .fingerprint import extract_fingerprint
 from .humanizer import evaluate_post
@@ -361,6 +362,26 @@ def _cmd_build_visual(args: argparse.Namespace) -> int:
     return 0 if res.get("ok") else 2
 
 
+def _cmd_build_editorial(args: argparse.Namespace) -> int:
+    spec = _load_json_file(
+        args.spec_json,
+        hint="Indica la ruta del archivo JSON con la especificación del póster editorial animado.",
+    )
+    paths = resolve_paths(args.workspace)
+    cfg = _read_optional_config(args.workspace)
+    out_dir = Path(args.out_dir).expanduser().resolve() if args.out_dir else paths.carousels_dir
+    res = build_editorial_motion(spec, out_dir=out_dir, config=cfg)
+    if res.get("ok"):
+        summary = (
+            f"Póster editorial animado generado ({res.get('layout')} · fx={res.get('fx')}):\n"
+            f"- HTML 4:5 (30 fps · 7,0 s + ?embed=1): {res.get('html_path')}"
+        )
+    else:
+        summary = "Bloqueado:\n- " + "\n- ".join(str(e) for e in res.get("errors", []))
+    _emit(res, args.json, summary)
+    return 0 if res.get("ok") else 2
+
+
 def _cmd_build_seo(args: argparse.Namespace) -> int:
     paths = resolve_paths(args.workspace)
     _require_file(paths.config_file, hint="Ejecuta 'python run.py init' primero.")
@@ -681,6 +702,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_bv.add_argument("--out-dir", default=None)
     p_bv.add_argument("--json", action="store_true")
     p_bv.set_defaults(func=_cmd_build_visual)
+
+    p_be = sub.add_parser("build-editorial", help="Genera póster editorial animado 4:5 (aurora, cristal esmerilado, 30 fps y exportador .webm/PNG).")
+    p_be.add_argument("spec_json")
+    p_be.add_argument("--workspace", default=None)
+    p_be.add_argument("--out-dir", default=None)
+    p_be.add_argument("--json", action="store_true")
+    p_be.set_defaults(func=_cmd_build_editorial)
 
     p_seo = sub.add_parser("build-seo", help="Genera espejo SEO y llms.txt.")
     p_seo.add_argument("--workspace", default=None)
