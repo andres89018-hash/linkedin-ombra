@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de `linkedin-ombra` se documentan en este archivo siguiendo el formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.9.1] - 2026-12-31
+
+### Añadido
+- **Agentes Visuales Oficiales Adaptables (`ombra-helen-2d` y `ombra-marco-3d`):** incluidos desde esta versión en `skills/ombra-helen-2d/SKILL.md`, `skills/ombra-marco-3d/SKILL.md` y `docs/AGENTES-VISUALES.md` como las versiones públicas y adaptables de los dos agentes de diseño visual (2D editorial y 3D cinético) que Andrés Valero utiliza en sus propios posts de LinkedIn.
+
 ## [0.9.0] - 2026-12-31
 
 ### Añadido
