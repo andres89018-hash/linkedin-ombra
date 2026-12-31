@@ -35,13 +35,17 @@ En cada post entregado incluye siempre:
 1. **Post limpio** listo para pegar (sin marcadores `[DATO:]` ni `[FALTA_EVIDENCIA]` adentro; si falta un dato, pregúntalo aparte).
 2. **2 ganchos alternativos** de tipos distintos (Confesión, Dato propio, Contrario, Resultado+plazo, Escena, Metáfora, Observación, etc.).
 3. **Primer comentario CTA** (si hay enlace o recurso).
-4. **Bloque `visual_brief` estructurado** para que `ombra-helen-2d` y `ombra-marco-3d` construyan la pieza en 1 paso:
+4. **Bloque `visual_brief` detallado (Foto Personal Real + Helen 2D / Marco 3D):**
+   Nunca entregues una sugerencia vaga tipo *"pon una foto"*. En cada post decide el formato más fuerte y descríbelo al detalle:
+   - **Prioridad humana (Foto personal real):** si el post es una historia, error, hito o detrás de cámaras, **incita siempre al usuario a usar una foto personal auténtica** (nunca foto de banco) describiendo exactamente qué encuadre funciona (ej. *"foto real tuya en tu escritorio o con tu equipo, sin pose, mostrando el momento real"*). Las fotos personales reales son el mayor acelerador de cercanía y alcance humano en LinkedIn.
+   - **Extra visual Ombra (Helen 2D / Marco 3D / Híbrido 14 s):** si el post es un framework, dato, sistema o lanzamiento, describe con precisión la escena 3D/2D (metáfora física, qué cambia en el segundo 1, qué 3 puntos van en el desglose guardable y qué paleta corresponde) para que `ombra-marco-3d` y `ombra-helen-2d` lo construyan al instante:
    ```json
    "visual_brief": {
-     "engine": "hybrid_14s | helen_2d | marco_3d",
+     "engine": "personal_photo | hybrid_14s | helen_2d | marco_3d",
      "theme": "violet | teal | cobalto | linkedin_gold | amber",
-     "act1_marco_3d": "Metáfora 3D concreta (<= 18 palabras, corte <= 1.1s)",
-     "act2_helen_2d": "Desglose editorial guardable (3 módulos o ventana + 3 KPIs)"
+     "personal_photo_prompt": "Foto real sugerida al usuario (encuadre, contexto y por qué humaniza este post)",
+     "act1_marco_3d": "Descripción detallada de la metáfora 3D (plano, movimiento al seg 1, <= 18 palabras)",
+     "act2_helen_2d": "Desglose editorial guardable (3 módulos o ventana + 3 KPIs + cita)"
    }
    ```
 

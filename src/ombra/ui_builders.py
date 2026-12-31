@@ -877,12 +877,14 @@ def build_studio_html(
         if vbrief:
             vb_eng = html.escape(str(vbrief.get("engine") or "hybrid_14s"))
             vb_thm = html.escape(str(vbrief.get("theme") or "violet"))
+            vb_photo = html.escape(str(vbrief.get("personal_photo_prompt") or ""))
             vb_a1 = html.escape(str(vbrief.get("act1_marco_3d") or ""))
             vb_a2 = html.escape(str(vbrief.get("act2_helen_2d") or ""))
             vbrief_section = (
                 f'<div class="vbrief-box">'
-                f'<div class="vbrief-head"><strong>Brief Visual (Marco 3D + Helen 2D)</strong>'
+                f'<div class="vbrief-head"><strong>Brief Visual (Foto Personal + Marco 3D + Helen 2D)</strong>'
                 f'<span class="pill">{vb_eng} · {vb_thm}</span></div>'
+                f'{f"<div class=\'vbrief-row\'><span>Foto personal recomendada:</span> {vb_photo}</div>" if vb_photo else ""}'
                 f'{f"<div class=\'vbrief-row\'><span>Acto 1 (Marco 3D):</span> {vb_a1}</div>" if vb_a1 else ""}'
                 f'{f"<div class=\'vbrief-row\'><span>Acto 2 (Helen 2D):</span> {vb_a2}</div>" if vb_a2 else ""}'
                 f"</div>"
