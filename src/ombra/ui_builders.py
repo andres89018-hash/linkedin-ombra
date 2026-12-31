@@ -396,13 +396,26 @@ def _prepare_comments_section(
         slop_label = "0% SLOP" if ok and score >= 85 else f"SCORE {score}"
         slop_cls = "good" if ok else "bad"
 
+        raw_play = str(c.get("play") or "aporte_directo")
+        play_low = raw_play.lower()
+        is_urgent = any(k in play_low for k in ("post propio", "dm privado", "urgente", "respuesta pendiente"))
+        cmt_cat = "urgente" if is_urgent else "nicho"
+        cat_badge = (
+            '<span class="pill" style="border-color:#F8717166;color:#F87171;background:#F8717114;">URGENTE · TU RED</span>'
+            if is_urgent
+            else '<span class="pill" style="border-color:#38BDF866;color:#38BDF8;background:#38BDF814;">CRECIMIENTO NICHO</span>'
+        )
+        has_q = "?" in text_raw
+        q_indicator = '<span class="pill" style="border-color:#FBBF2455;color:#FBBF24;">Con ?</span>' if has_q else '<span class="pill">Cierre seco</span>'
+
         cards_html.append(
-            f"""<article class="cmt-card" data-voice="{html.escape(vid, quote=True)}" data-cmt-id="{cid_attr}">
+            f"""<article class="cmt-card" data-voice="{html.escape(vid, quote=True)}" data-cat="{cmt_cat}" data-cmt-id="{cid_attr}">
   <div class="card-top">
     <div class="meta-pills">
+      {cat_badge}
       <span class="pill" style="border-color:{accent};color:{accent};">{vlabel}</span>
       <span class="pill teal">{play}</span>
-      <span class="pill">{cid}</span>
+      {q_indicator}
     </div>
     <span class="score-badge {slop_cls}">{slop_label}</span>
   </div>
@@ -410,15 +423,18 @@ def _prepare_comments_section(
     <div>
       <h3 class="cmt-author">{author}</h3>
       <p class="summary">{summary}</p>
-      <div class="reply-hint">Responder en: <strong>{reply_to}</strong></div>
+      <div class="reply-hint">Dónde comentar: <strong>{reply_to}</strong></div>
     </div>
-    <a class="btn-link" href="{url}" target="_blank" rel="noopener noreferrer">Abrir en LinkedIn ↗</a>
+    <a class="btn-link" href="{url}" target="_blank" rel="noopener noreferrer">Abrir post ↗</a>
   </div>
-  <label class="field-label" for="{id_prefix}-{idx}">Comentario #{idx}</label>
-  <textarea id="{id_prefix}-{idx}" class="cmt-input" rows="4">{html.escape(text_raw)}</textarea>
+  <label class="field-label" for="{id_prefix}-{idx}">Comentario #{idx} · <span class="cmt-len" id="clen-{id_prefix}-{idx}">{len(text_raw)} chars</span></label>
+  <textarea id="{id_prefix}-{idx}" class="cmt-input" data-len-target="clen-{id_prefix}-{idx}" rows="3">{html.escape(text_raw)}</textarea>
   <div class="card-foot">
-    <label class="sent-label"><input type="checkbox" class="sent-toggle" data-cmt-id="{cid_attr}" {sent_checked}> Enviado ✓</label>
-    <button type="button" class="btn-teal copy-btn" data-copy-target="{id_prefix}-{idx}" aria-live="polite">Copiar comentario</button>
+    <label class="sent-label"><input type="checkbox" class="sent-toggle" data-cmt-id="{cid_attr}" {sent_checked}> Marcar enviado ✓</label>
+    <div class="action-group">
+      <button type="button" class="btn-mini copy-btn" data-copy-target="{id_prefix}-{idx}" aria-live="polite">Solo copiar</button>
+      <button type="button" class="btn-teal copy-open-btn" data-copy-target="{id_prefix}-{idx}" data-open-url="{url}" aria-live="polite">Copiar y Abrir LinkedIn ↗</button>
+    </div>
   </div>
 </article>"""
         )
@@ -856,6 +872,22 @@ def build_studio_html(
             items += "".join(f'<li class="wrn">{html.escape(str(w))}</li>' for w in warnings)
             notes_html = f'<ul class="lint-notes">{items}</ul>'
 
+        vbrief = post.get("visual_brief") if isinstance(post.get("visual_brief"), dict) else None
+        vbrief_section = ""
+        if vbrief:
+            vb_eng = html.escape(str(vbrief.get("engine") or "hybrid_14s"))
+            vb_thm = html.escape(str(vbrief.get("theme") or "violet"))
+            vb_a1 = html.escape(str(vbrief.get("act1_marco_3d") or ""))
+            vb_a2 = html.escape(str(vbrief.get("act2_helen_2d") or ""))
+            vbrief_section = (
+                f'<div class="vbrief-box">'
+                f'<div class="vbrief-head"><strong>Brief Visual (Marco 3D + Helen 2D)</strong>'
+                f'<span class="pill">{vb_eng} · {vb_thm}</span></div>'
+                f'{f"<div class=\'vbrief-row\'><span>Acto 1 (Marco 3D):</span> {vb_a1}</div>" if vb_a1 else ""}'
+                f'{f"<div class=\'vbrief-row\'><span>Acto 2 (Helen 2D):</span> {vb_a2}</div>" if vb_a2 else ""}'
+                f"</div>"
+            )
+
         cta_section = ""
         if cta_raw:
             cta_section = f"""
@@ -936,6 +968,7 @@ def build_studio_html(
         </div>
       </div>
       {cta_section}
+      {vbrief_section}
       {notes_html}
     </div>
   </div>
@@ -1079,6 +1112,13 @@ def build_studio_html(
   .btn-mini {{ background:transparent; color:var(--teal); border:1px solid #2DD4BF55; border-radius:8px; padding:5px 10px; font-size:12px; cursor:pointer; font-family:inherit; }}
   .btn-link {{ color:var(--teal); text-decoration:none; border:1px solid #2DD4BF55; border-radius:10px; padding:8px 12px; font-size:13px; white-space:nowrap; }}
   .cta-box {{ margin-top:14px; padding:12px 14px; background:var(--surface); border:1px dashed #2DD4BF44; border-radius:12px; }}
+  .vbrief-box {{ margin-top:12px; padding:11px 14px; background:#0D121D; border:1px solid #659DFF33; border-radius:12px; font-size:12.5px; }}
+  .vbrief-head {{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; color:#93C5FD; }}
+  .vbrief-row {{ color:var(--muted); line-height:1.45; margin-top:3px; }}
+  .vbrief-row span {{ color:var(--ink); font-weight:600; }}
+  .cmt-prog-wrap {{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 16px; margin-bottom:14px; display:flex; flex-direction:column; gap:10px; }}
+  .cmt-prog-bar {{ height:7px; background:#1A202E; border-radius:999px; overflow:hidden; }}
+  .cmt-prog-fill {{ height:100%; background:linear-gradient(90deg,var(--teal),var(--green)); width:0%; transition:width .2s ease; }}
   .cta-head {{ display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--teal); margin-bottom:8px; }}
   .lint-notes {{ margin:12px 0 0; padding-left:18px; font-size:12.5px; }}
   .lint-notes .err {{ color:var(--red); }}
@@ -1240,13 +1280,24 @@ def build_studio_html(
   </section>
 
   <section id="tab-cockpit" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-cockpit" tabindex="0">
-    <div class="filters-row" style="margin-bottom:16px;">
-      <div class="filter-group" id="cmt-voice-tabs">
-        {comments_sec["voice_tabs_html"]}
+    <div class="cmt-prog-wrap">
+      <div class="filters-row">
+        <div class="filter-group" id="cmt-cat-tabs">
+          <span class="filter-label">Enfoque</span>
+          <button type="button" class="chip cmt-cat-chip active" data-cat-filter="all">Todos</button>
+          <button type="button" class="chip cmt-cat-chip" data-cat-filter="pending">Solo pendientes</button>
+          <button type="button" class="chip cmt-cat-chip" data-cat-filter="urgente">Urgentes (Mis posts / DMs)</button>
+          <button type="button" class="chip cmt-cat-chip" data-cat-filter="nicho">Crecimiento en tu nicho</button>
+        </div>
+        <div class="filter-group">
+          <span class="hbadge {comments_sec['batch_badge_cls']}">{comments_sec["batch_badge_text"]}</span>
+          <span class="hbadge teal" id="sent-counter" aria-live="polite">0 / {total_comments}</span>
+        </div>
       </div>
-      <div class="filter-group">
-        <span class="hbadge {comments_sec['batch_badge_cls']}">{comments_sec["batch_badge_text"]}</span>
-        <span class="hbadge" id="sent-counter" aria-live="polite">0 / {total_comments}</span>
+      <div class="cmt-prog-bar"><div class="cmt-prog-fill" id="cmt-prog-fill"></div></div>
+      <div class="filter-group" id="cmt-voice-tabs">
+        <span class="filter-label">Voz</span>
+        {comments_sec["voice_tabs_html"]}
       </div>
     </div>
     <div class="cards">
@@ -1414,8 +1465,22 @@ def build_studio_html(
   }});
   updateWeekCounter();
 
-  // Comment Cockpit voice filters & sent persistence
+  // Comment Cockpit v2: operational filters, progress bar, 1-click Copy + Open LinkedIn, live char count
   const cmtCards = Array.from(document.querySelectorAll('#tab-cockpit .cmt-card'));
+  let activeCmtVoice = 'all';
+  let activeCmtCat = 'all';
+
+  function applyCmtFilters() {{
+    cmtCards.forEach(card => {{
+      const isDone = card.classList.contains('is-sent');
+      const matchV = activeCmtVoice === 'all' || card.dataset.voice === activeCmtVoice;
+      const matchC = activeCmtCat === 'all'
+        || (activeCmtCat === 'pending' && !isDone)
+        || (card.dataset.cat === activeCmtCat);
+      card.classList.toggle('hidden', !(matchV && matchC));
+    }});
+  }}
+
   function updateSentCounter() {{
     let done = 0;
     cmtCards.forEach(card => {{
@@ -1426,6 +1491,9 @@ def build_studio_html(
     }});
     const el = document.getElementById('sent-counter');
     if (el) el.textContent = done + ' / ' + totalComments;
+    const fill = document.getElementById('cmt-prog-fill');
+    if (fill) fill.style.width = (totalComments ? Math.round((done / totalComments) * 100) : 0) + '%';
+    applyCmtFilters();
   }}
   document.querySelectorAll('#tab-cockpit .sent-toggle').forEach(cb => {{
     const cid = cb.dataset.cmtId;
@@ -1444,10 +1512,37 @@ def build_studio_html(
     btn.addEventListener('click', () => {{
       document.querySelectorAll('#cmt-voice-tabs .cmt-chip').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      const f = btn.dataset.cmtFilter;
-      cmtCards.forEach(card => {{
-        card.classList.toggle('hidden', !(f === 'all' || card.dataset.voice === f));
-      }});
+      activeCmtVoice = btn.dataset.cmtFilter;
+      applyCmtFilters();
+    }});
+  }});
+
+  document.querySelectorAll('#cmt-cat-tabs .cmt-cat-chip').forEach(btn => {{
+    btn.addEventListener('click', () => {{
+      document.querySelectorAll('#cmt-cat-tabs .cmt-cat-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCmtCat = btn.dataset.catFilter;
+      applyCmtFilters();
+    }});
+  }});
+
+  document.querySelectorAll('.cmt-input').forEach(ta => {{
+    ta.addEventListener('input', () => {{
+      const lbl = document.getElementById(ta.dataset.lenTarget);
+      if (lbl) lbl.textContent = ta.value.length + ' chars';
+    }});
+  }});
+
+  document.querySelectorAll('.copy-open-btn').forEach(btn => {{
+    btn.addEventListener('click', async () => {{
+      const target = document.getElementById(btn.dataset.copyTarget);
+      if (target) {{
+        try {{ await navigator.clipboard.writeText(target.value); }} catch (_e) {{ target.select(); document.execCommand('copy'); }}
+      }}
+      const orig = btn.textContent;
+      btn.textContent = 'Copiado · Abriendo...';
+      if (btn.dataset.openUrl) window.open(btn.dataset.openUrl, '_blank', 'noopener,noreferrer');
+      setTimeout(() => btn.textContent = orig, 1500);
     }});
   }});
 

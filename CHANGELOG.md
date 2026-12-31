@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de `linkedin-ombra` se documentan en este archivo siguiendo el formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.10.0] - 2026-12-31
+
+### Añadido
+- **Skill `ombra-copywriter-pro` (`skills/ombra-copywriter-pro/SKILL.md`):** entrevista de voz en 2 velocidades (Modo Rápido 8 preguntas / 5 min para principiantes y Modo Completo 24 preguntas / 4 rondas para perfiles senior), atajo por PDF/texto, espejo de voz en 3 líneas desde muestra real, 10 estructuras persuasivas, 2 ganchos alternativos obligatorios, palancas de persuasión (autoridad demostrada, reciprocidad, vulnerabilidad con lección, objeción anticipada, mezcla 4:1), 7 flujos de trabajo (incluyendo mejorar borrador sin cambiar la voz) y el contrato `visual_brief` para conectar directo con Helen (2D) y Marco (3D).
+- **Comment Cockpit v2 en `Studio-Ombra.html` (`ui_builders.py`):** filtros operativos (`Todos`, `Solo pendientes`, `Urgentes: Mis posts / DMs`, `Crecimiento en tu nicho`), barra de progreso visual, botón en 1 clic **"Copiar y Abrir LinkedIn ↗"**, contador de caracteres en vivo e indicador de preguntas (`Con ?` / `Cierre seco`).
+- **Tarjetas `visual_brief` en el Studio:** muestra el brief estructurado de Acto 1 (Marco 3D) y Acto 2 (Helen 2D) directamente en cada post.
+
 ## [0.9.1] - 2026-12-31
 
 ### Añadido
