@@ -1,0 +1,17 @@
+name: Reportar error o texto con tono IA
+description: Reporta un bug técnico, un error en el Studio o una frase genérica que el filtro Anti-Slop no atrapó.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: "¿Qué ocurrió?"
+      placeholder: "Describe el error o pega el comando que ejecutaste."
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: "Entorno (OS, Python y agente usado)"
+      placeholder: "Ej.: Windows 11, Python 3.12, Claude Code / Cursor / Antigravity"

@@ -18,6 +18,7 @@ from .analyzers import (
     triage_dms,
     validate_outreach,
 )
+from .benchmark import apply_niche_benchmark
 from .carousel_pdf import build_carousel
 from .comment_engine import lint_comment_batch
 from .composio_adapter import fetch_linkedin_baseline
@@ -382,6 +383,26 @@ def _cmd_build_editorial(args: argparse.Namespace) -> int:
     return 0 if res.get("ok") else 2
 
 
+def _cmd_benchmark_nicho(args: argparse.Namespace) -> int:
+    spec = _load_json_file(
+        args.spec_json,
+        hint="Indica la ruta del JSON con nichos, blocker y referentes reales de LinkedIn.",
+    )
+    paths = resolve_paths(args.workspace)
+    res = apply_niche_benchmark(spec, workspace_dir=paths.workspace)
+    if res.get("ok"):
+        summary = (
+            f"Benchmark de nicho aplicado ({', '.join(res.get('niches', []))}):\n"
+            f"- Referentes validados: {res.get('references_count')}\n"
+            f"- Nuevos agregados a circulo.json: {res.get('added_to_circle')}\n"
+            f"- Guía Semana 1: {res.get('benchmark_md_file')}"
+        )
+    else:
+        summary = "Bloqueado:\n- " + "\n- ".join(str(e) for e in res.get("errors", []))
+    _emit(res, args.json, summary)
+    return 0 if res.get("ok") else 2
+
+
 def _cmd_build_seo(args: argparse.Namespace) -> int:
     paths = resolve_paths(args.workspace)
     _require_file(paths.config_file, hint="Ejecuta 'python run.py init' primero.")
@@ -716,6 +737,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_be.add_argument("--out-dir", default=None)
     p_be.add_argument("--json", action="store_true")
     p_be.set_defaults(func=_cmd_build_editorial)
+
+    p_bn = sub.add_parser("benchmark-nicho", help="Valida referentes reales por nicho, puebla circulo.json y genera Semana 1 sin miedo.")
+    p_bn.add_argument("spec_json")
+    p_bn.add_argument("--workspace", default=None)
+    p_bn.add_argument("--json", action="store_true")
+    p_bn.set_defaults(func=_cmd_benchmark_nicho)
 
     p_seo = sub.add_parser("build-seo", help="Genera espejo SEO y llms.txt.")
     p_seo.add_argument("--workspace", default=None)

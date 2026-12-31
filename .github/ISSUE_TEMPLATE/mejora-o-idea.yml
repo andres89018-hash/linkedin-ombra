@@ -1,0 +1,35 @@
+name: Proponer mejora o crítica
+description: Sugiere una mejora, nuevo nicho, formato visual o crítica honesta sobre linkedin-ombra.
+title: "[Mejora] "
+labels: ["enhancement", "feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: "Gracias por ayudar a mejorar **linkedin-ombra**. Toda crítica directa y propuesta concreta es bienvenida."
+  - type: dropdown
+    id: area
+    attributes:
+      label: "¿Qué parte de Ombra quieres mejorar?"
+      options:
+        - Onboarding y diagnóstico inicial
+        - Benchmark de referentes por nicho
+        - Motor Anti-Slop (voz y escritura)
+        - Visuales animados y exportación a video
+        - Studio HTML / Comment Cockpit
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: "¿Qué te frenó o qué falta hoy?"
+      placeholder: "Ej.: Siento que en mi nicho (educación) el onboarding podría preguntar..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "Tu idea o mejora propuesta"
+      placeholder: "Describe cómo te gustaría que funcionara."
+    validations:
+      required: true

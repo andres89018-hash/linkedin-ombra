@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de `linkedin-ombra` se documentan en este archivo siguiendo el formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.9.0] - 2026-12-31
+
+### Añadido
+- **Benchmark de Referentes por Nicho y Desbloqueo Antikorporativo (`benchmark.py`, `python run.py benchmark-nicho`, skill `ombra-benchmark`):** pensado para quienes sienten que *"LinkedIn es muy profesional"* o no saben por dónde empezar. Toma 1 a 3 nichos y el freno principal del usuario (`muy_profesional`, `no_se_que_decir`, `miedo_vender`, `falta_tiempo`), valida URLs reales de LinkedIn (anti-alucinación), exige diferenciación (`what_works`, `what_not_to_copy`, `your_angle`), puebla automáticamente `memoria/circulo.json` para el Comment Cockpit y genera `memoria/benchmark-nicho.md` con la Semana 1 de baja fricción.
+- **Canal abierto de mejoras y críticas de la comunidad:** plantillas de GitHub Issues (`.github/ISSUE_TEMPLATE/mejora-o-idea.yml` y `reportar-error.yml`), `CONTRIBUTING.md` y GitHub Discussions habilitado.
+
 ## [0.8.0] - 2026-12-30
 
 ### Añadido
