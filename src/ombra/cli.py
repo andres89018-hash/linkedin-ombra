@@ -24,6 +24,7 @@ from .comment_engine import lint_comment_batch
 from .composio_adapter import fetch_linkedin_baseline
 from .config import deep_merge, load_config, resolve_paths, save_config
 from .editorial_motion import build_editorial_motion
+from .evidence_gate import redact_unverified_claims, verify_draft_evidence
 from .evolve import VALID_LEARNING_KINDS, analyze_evolution, record_learning
 from .fingerprint import extract_fingerprint
 from .humanizer import evaluate_post
@@ -781,7 +782,51 @@ def build_parser() -> argparse.ArgumentParser:
     p_evo.add_argument("--json", action="store_true")
     p_evo.set_defaults(func=_cmd_evolve)
 
+    p_ve = sub.add_parser(
+        "verify-evidence",
+        help="Contrasta cifras, porcentajes y promesas de un borrador LinkedIn contra notas canónicas locales.",
+    )
+    p_ve.add_argument("draft_file", help="Ruta al borrador .md o .txt a verificar.")
+    p_ve.add_argument(
+        "--canon",
+        action="append",
+        default=[],
+        help="Archivo o carpeta canónica de evidencia (repetible).",
+    )
+    p_ve.add_argument(
+        "--redact-out",
+        default=None,
+        help="Escribe una copia segura envolviendo cifras sin respaldo en [FALTA_EVIDENCIA: ...].",
+    )
+    p_ve.add_argument(
+        "--strict",
+        action="store_true",
+        help="Devuelve código de salida 2 si existen cifras sin respaldo, placeholders o rayas largas.",
+    )
+    p_ve.add_argument("--json", action="store_true")
+    p_ve.set_defaults(func=_cmd_verify_evidence)
+
     return parser
+
+
+def _cmd_verify_evidence(args: argparse.Namespace) -> int:
+    draft_path = _require_file(args.draft_file)
+    draft_text = draft_path.read_text(encoding="utf-8")
+    report = verify_draft_evidence(draft_text, canon_paths=args.canon or None)
+    if args.redact_out and args.canon:
+        out_p = Path(args.redact_out).expanduser().resolve()
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(redact_unverified_claims(draft_text, args.canon), encoding="utf-8")
+        report["redacted_output"] = str(out_p)
+    summary = (
+        f"EVIDENCIA: coverage={report['coverage_pct']}% | verificadas={report['verified_claims']}/{report['total_claims']} "
+        f"| sin_fuente={report['unverified_claims']} | placeholders={report['placeholders_pending']} "
+        f"| rayas_largas={report['em_dashes_found']} | listo={report['ready_to_publish']}"
+    )
+    _emit(report, args.json, summary=summary)
+    if args.strict and not report["ready_to_publish"]:
+        return 2
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
